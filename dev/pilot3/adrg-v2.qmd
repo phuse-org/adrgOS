@@ -1,0 +1,380 @@
+---
+title: "Analysis Data Reviewer's Guide"
+subtitle: "R Consortium  \nStudy CDISCPILOT01 (R Submission Pilot 3)  \nADRG Template Version 2.0 (public review draft, 2026-01-09)"
+toc: true
+toc-depth: 3
+number-sections: true
+format:
+  docx:
+    reference-doc: ../../inst/templates/adrg-v2/reference.docx
+  typst: default
+  html:
+    embed-resources: true
+---
+
+<!--
+Worked example of the Quarto ADRG template in inst/templates/adrg-v2/adrg.qmd, which
+represents the PHUSE ADRG Template v2.0 (public review, updated 9 January 2026).
+Section 7 and Appendix I follow the Completion Guideline for Open-Source (R) ADRG
+submissions v2.
+
+Section order and headings match the template. Items marked "To confirm" could not be
+verified from the materials in this repository and need input from the working group.
+The Legacy Data Conversion Plan and Report Appendix is omitted because no legacy
+conversion applies to this submission.
+-->
+
+# Introduction
+
+## Purpose
+
+This document provides context for the analysis datasets and terminology that benefit from additional explanation beyond the Data Definition document (define.xml) for an individual study. In addition, this document provides a summary of ADaM conformance findings.
+
+## Acronyms
+
+Standard industry acronyms and their expansions are provided in the Standard Acronym Reference Guide for Clinical Study Submission Documentation. Only study-specific or non-standard acronyms are listed below.
+
+| **Acronym** | **Translation**                                        |
+|-------------|--------------------------------------------------------|
+| ADAS-Cog    | Alzheimer's Disease Assessment Scale - Cognitive Subscale |
+| MMSE        | Mini-Mental State Examination                          |
+| TTS         | Transdermal Therapeutic System                         |
+| TTDE        | Time to First Dermatologic Event (ADTTE parameter code) |
+
+## Study Data Standards and Dictionary Inventory
+
+| **Standard or Dictionary**  | **Versions Used**                                             |
+|-----------------------------|---------------------------------------------------------------|
+| SDTM                        | SDTM Implementation Guide Version 3.1.2; SDTM Version 1.2     |
+| SDTM Controlled Terminology | CDISC SDTM Controlled Terminology, 2022-12-16                 |
+| ADaM                        | ADaM-IG v1.1; ADaM v2.1                                       |
+| ADaM Controlled Terminology | CDISC ADaM Controlled Terminology, 2022-06-24                 |
+| Data Definitions            | Define-XML v2.0                                               |
+| TAUG (if applicable)        | Not applicable                                                |
+| Medications Dictionary      | Not applicable. No concomitant medication analysis dataset is submitted. |
+| Medical Events Dictionary   | Initial: MedDRA version 8.0<br>Final: MedDRA version 8.0      |
+| Other standards (optional)  | None                                                          |
+
+## Source Data Used for Analysis Dataset Creation
+
+The ADaM datasets were derived from SDTM version 1.2 datasets. For traceability, the SDTM data are publicly available at the [CDISC GitHub repository](https://github.com/cdisc-org/sdtm-adam-pilot-project/tree/master/updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/tabulations/sdtm) and can be traced back to the original [CDISC SDTM & ADaM Pilot Project](https://github.com/cdisc-org/sdtm-adam-pilot-project).
+
+No legacy data conversion was performed, so the Legacy Data Conversion Plan and Report Appendix is not included.
+
+# Protocol Description
+
+## Protocol Number and Title
+
+Protocol Number: CDISCPILOT01
+
+Protocol Title: Safety and Efficacy of the Xanomeline Transdermal Therapeutic System (TTS) in Patients with Mild to Moderate Alzheimer's Disease
+
+Protocol Versions: **To confirm.** Protocol versions and amendments affecting data analysis are not recorded in the Pilot 3 submission materials.
+
+The reference documents can be found in the [CDISC pilot study report](https://github.com/cdisc-org/sdtm-adam-pilot-project/blob/master/updated-pilot-submission-package/900172/m5/53-clin-stud-rep/535-rep-effic-safety-stud/5351-stud-rep-contr/cdiscpilot01/cdiscpilot01.pdf).
+
+## Protocol Design in Relation to ADaM Concepts
+
+**Objectives.** The objectives of the study were to evaluate the efficacy and safety of transdermal xanomeline, 50 cm^2^ and 75 cm^2^, and placebo in subjects with mild to moderate Alzheimer's disease.
+
+**Methodology.** This was a prospective, randomized, multi-center, double-blind, placebo-controlled, parallel-group study. Subjects were randomized equally to placebo, xanomeline low dose, or xanomeline high dose. Subjects applied 2 patches daily and were followed for a total of 26 weeks.
+
+**Number of subjects planned.** 300 subjects in total (100 subjects in each of 3 groups).
+
+**Study schema.**
+
+![](m5/datasets/rconsortiumpilot3/analysis/adam/programs/images/cdiscpilot01-study-schema.png){fig-align="center"}
+
+The study has a single treatment period. Planned and actual treatment are represented by TRT01P and TRT01A in ADSL; no analysis period, phase, or treatment grouping variables are used.
+
+# Analysis Considerations Related to Multiple Analysis Datasets
+
+## Estimands and Estimators
+
+No estimands are defined for this study. The protocol and statistical analysis plan predate the ICH E9(R1) estimands framework, and the analysis datasets do not contain estimand-specific variables.
+
+| **Estimand/ Estimator ID** | **Descriptor** | **Description** |
+|----------------------------|----------------|-----------------|
+| Not applicable             | Not applicable | Not applicable  |
+
+## Core Variables
+
+Core variables are those that are represented across all/most analysis datasets. The variables below are ADSL variables present in at least three of the four other analysis datasets (ADAE, ADADAS, ADLBC, ADTTE). Estimand population flags (ESTzz\*FL) are not applicable.
+
+| **Variable Name** | **Variable Description**            |
+|-------------------|-------------------------------------|
+| STUDYID           | Study Identifier                    |
+| USUBJID           | Unique Subject Identifier           |
+| SITEID            | Study Site Identifier               |
+| TRTSDT            | Date of First Exposure to Treatment |
+| TRTEDT            | Date of Last Exposure to Treatment  |
+| AGE               | Age                                 |
+| AGEGR1            | Pooled Age Group 1                  |
+| AGEGR1N           | Pooled Age Group 1 (N)              |
+| RACE              | Race                                |
+| RACEN             | Race (N)                            |
+| SEX               | Sex                                 |
+| SAFFL             | Safety Population Flag              |
+
+## Treatment Variables
+
+**ARM versus TRTxxP**
+
+Are the values of ARM equivalent in meaning to values of TRTxxP?
+
+Yes. TRT01P is assigned directly from ARM.
+
+**ACTARM versus TRTxxA**
+
+If TRTxxA is used, then are the values of ACTARM equivalent in meaning to values of TRTxxA?
+
+No. TRT01A is used, but it is assigned from TRT01P in `adsl.r`, not from ACTARM. **To confirm:** the SDTM DM dataset contains 12 subjects for whom ARM and ACTARM differ, so the earlier statement that all subjects received the treatment to which they were randomized needs to be reviewed.
+
+**Use of ADaM Treatment Variables in Analysis**
+
+Are both planned and actual treatment variables used in analysis?
+
+Yes. Planned treatment variables are used for the study population and efficacy analyses, and actual treatment variables are used for the safety analysis.
+
+**Use of ADaM Treatment Grouping Variables in Analysis**
+
+Are both planned and actual treatment grouping variables used in analysis?
+
+No. Treatment grouping variables are not used.
+
+## Participant Issues that Require Special Analysis Rules
+
+**To confirm.** No participant issues requiring special analysis rules are documented in the Pilot 3 submission materials.
+
+## Use of Visit Windowing, Unscheduled Visits, and Record Selection
+
+Was windowing used in one or more analysis datasets?
+
+Yes. In ADADAS, visits are assigned to analysis visits (AVISIT, AVISITN) based on the date of the visit and the visit windows. The window applied is recorded in AWRANGE, and ANL01FL identifies the record selected for analysis within each window.
+
+Were unscheduled visits used in any analyses?
+
+Yes.
+
+## Imputation/Derivation Methods
+
+If date imputation was performed, were the same rules used across analysis datasets?
+
+No. Date imputation rules are specific to each dataset:
+
+-   ADAE: for ASTDT, a missing day in AE.AESTDTC is imputed as '01'. If both month and day are missing, no imputation is performed.
+-   ADSL: the exposure end date used to derive cumulative dose is imputed to the last possible date, limited by the end of study date, when EX.EXENDTC is missing or partial.
+-   ADLBC and other ADSL dates: no imputation is performed.
+
+See define.xml for variable-level details.
+
+If imputation was performed specific to estimands, were there rules that were used in multiple analysis datasets?
+
+Not applicable. No estimands are defined.
+
+Last observation carried forward (LOCF) is applied in ADADAS for the ADAS-Cog (11) total score (PARAMCD = "ACTOT"). Imputed records are identified by DTYPE = "LOCF".
+
+## Adjudication Data
+
+Is adjudication data present in the analysis data?
+
+No.
+
+# Analysis Data Creation and Processing Issues
+
+## Split Datasets
+
+There are no split datasets.
+
+## Data Dependencies
+
+| **Analysis Dataset** | **Dependent on Following Analysis Datasets** |
+|----------------------|----------------------------------------------|
+| ADAE                 | ADSL                                         |
+| ADADAS               | ADSL                                         |
+| ADLBC                | ADSL                                         |
+| ADTTE                | ADSL, ADAE                                   |
+
+## Intermediate Datasets
+
+There are no intermediate datasets.
+
+# Analysis Dataset Descriptions
+
+## Overview
+
+Are data for screen failures, including data for run-in screening (for example, SDTM values of ARMCD='SCRNFAIL', or 'NOTASSGN') included in ADaM datasets?
+
+No. SDTM DM contains 306 subjects, of whom 52 are screen failures (ARMCD = "Scrnfail"). These subjects are excluded, and ADSL contains the 254 randomized subjects.
+
+Are data taken from an ongoing study?
+
+No.
+
+Do the analysis datasets support all protocol- and statistical analysis plan-specified objectives?
+
+No. Pilot 3 submits a subset of five analysis datasets (ADSL, ADAE, ADTTE, ADADAS, ADLBC). They support the four analysis outputs listed in Section 7.2, which were selected for the R Consortium R Submission Pilot 1. Other objectives in the protocol and statistical analysis plan are outside the scope of the pilot.
+
+Were there any analysis datasets created to support ICH (E9) R1 estimands framework?
+
+No.
+
+## Analysis Datasets
+
+| **Dataset - Dataset Label**                  | **Class** | **Efficacy (E) / Safety (S) / Immunogenicity (I)** | **Baseline or other participant characteristics** | **Other** | **Primary Objective** |
+|----------------------------------------------|-----------|:---:|:---:|:---:|:---:|
+| [ADSL](#sec-adsl) - Subject-Level Analysis Dataset        | ADSL  |     | X |   |   |
+| [ADADAS](#sec-adadas) - ADAS-Cog Analysis Dataset         | BDS   | E   |   |   | X |
+| [ADAE](#sec-adae) - Adverse Events Analysis Dataset       | OCCDS | S   |   |   |   |
+| [ADLBC](#sec-adlbc) - Analysis Dataset Lab Blood Chemistry | BDS  | S   |   |   |   |
+| [ADTTE](#sec-adtte) - AE Time To 1st Derm. Event Analysis | BDS   | S   |   |   |   |
+
+### ADSL - Subject-Level Analysis Dataset {#sec-adsl}
+
+The subject-level analysis dataset (ADSL) contains required variables for demographics, treatment groups, and population flags. In addition, it contains other baseline characteristics that were used in both safety and efficacy analyses. ADSL contains one record for each of the 254 randomized subjects; screen failures in DM are not included. The following key population flags are used in analyses:
+
+-   SAFFL: Safety Population Flag (all subjects having received any study treatment)
+-   ITTFL: Intent-to-Treat Population Flag (all randomized subjects)
+
+### ADADAS - ADAS-Cog Analysis Dataset {#sec-adadas}
+
+ADADAS contains analysis data from the ADAS-Cog questionnaire, one of the primary efficacy endpoints. It contains one record per subject per parameter (ADAS-Cog questionnaire item) per visit. Visits are placed into analysis visits (represented by AVISIT and AVISITN) based on the date of the visit and the visit windows.
+
+### ADAE - Adverse Events Analysis Dataset {#sec-adae}
+
+ADAE contains one record per reported event per subject. Subjects who did not report any adverse events are not represented in this dataset. The data reference for ADAE is the SDTM AE (Adverse Events) domain and there is a 1-1 correspondence between records in the source and this analysis dataset. These records can be linked uniquely by STUDYID, USUBJID, and AESEQ. Events of particular interest (dermatologic) are captured in the customized query variable (CQ01NAM). Since ADAE is a source for ADTTE, the first chronological occurrence of the treatment-emergent dermatological events, based on start dates and sequence numbers, is flagged (AOCC01FL) to facilitate traceability between these two analysis datasets.
+
+Date imputation: a missing day in AESTDTC is imputed as '01' when deriving ASTDT.
+
+### ADLBC - Analysis Dataset Lab Blood Chemistry {#sec-adlbc}
+
+ADLBC contains one record per lab analysis parameter, per time point, per subject. ADLBC contains lab chemistry parameters derived from the SDTM LB (Laboratory Tests) domain. Two sets of lab parameters exist in ADLBC. One set contains the standardized lab value from the LB domain and the second set contains change from previous visit relative to normal range values. In some of the summaries the derived end-of-treatment visit (AVISITN = 99) is also presented.
+
+### ADTTE - AE Time To 1st Derm. Event Analysis {#sec-adtte}
+
+ADTTE contains one observation per parameter per subject. ADTTE is specifically for safety analyses of the time to the first dermatologic adverse event. Dermatologic AEs are considered an adverse event of special interest. The key parameter used for the analysis of time to the first dermatological event has PARAMCD = "TTDE".
+
+# Data Conformance Summary
+
+## Conformance Inputs
+
+| **Content** | **Software Name and Version**  | **Version of Validation Rules** |
+|-------------|--------------------------------|---------------------------------|
+| Datasets    | Pinnacle 21 Community 4.0.2    | **To confirm** (not recorded)   |
+| Define-XML  | Pinnacle 21 Community 4.0.2    | **To confirm** (not recorded)   |
+
+Additional compliance evaluation information: the R-generated ADaM datasets were compared against the original CDISC pilot ADaM datasets, created in SAS, as a QC step. The findings and their explanations are provided in Appendix II, and common issues met during ADaM generation in Appendix III.
+
+## Issues Summary
+
+| **Rule ID** | **Diagnostic Message** | **Severity** | **Dataset** | **Count (Issue Rate)** | **Explanation** |
+|---|---|---|---|---|---|
+| AD1012 | Secondary custom variable is present but its primary variable is not present | **To confirm** | ADSL | 1 (50.00%) | This is a sponsor extension to the ADaM model. The VISNUMEN \[End of Trt Visit (Vis 12 or Early Term.)\] variable is an integer variable which is not related to any character variable. |
+
+# Submission of Programs
+
+All programs for analysis datasets and primary and secondary efficacy results are submitted using the following software and configuration.
+
+| | |
+|---|---|
+| **Language** | R |
+| **Operating System / Platform** | Linux. **To confirm:** the distribution and architecture are not recorded in the submission materials. |
+| **Software** | R 4.2.3. **To confirm:** the IDE used for the analysis is not recorded. |
+| **Initial Date (Time = 0) for Software** | 01 January 1970 |
+| **Management Tool (if applicable)** | renv 0.17.0, with the Posit Package Manager CRAN snapshot dated 2023-03-15 |
+
+## Analysis Dataset Programs
+
+| **Program Name** | **Output** | **Macro/Packages Used** |
+|---|---|---|
+| adsl.r   | adsl.xpt   | admiral, dplyr, haven, janitor, metacore, metatools, pilot3utils, tidyr, xportr |
+| adae.r   | adae.xpt   | admiral, dplyr, haven, lubridate, metacore, metatools, stringr, tidyr, xportr |
+| adadas.r | adadas.xpt | admiral, dplyr, haven, metacore, metatools, pilot3utils, stringr, tibble, tidyr, xportr |
+| adlbc.r  | adlbc.xpt  | admiral, dplyr, haven, metacore, metatools, stringr, tidyr, xportr |
+| adtte.r  | adtte.xpt  | admiral, dplyr, haven, metacore, metatools, pilot3utils, tidyr, xportr |
+
+## Analysis Output Programs
+
+| **Program Name** | **Output Number** | **Title** | **Input Dataset** |
+|---|---|---|---|
+| tlf-demographic.r | Table 14-2.01 | Summary of Demographic and Baseline Characteristics | ADSL |
+| tlf-primary.r     | Table 14-3.01 | Primary Endpoint Analysis: ADAS Cog (11) - Change from Baseline to Week 24 - LOCF | ADSL, ADADAS |
+| tlf-efficacy.r    | Table 14-3.02 | ANCOVA of Change from Baseline at Week 20 | ADSL, ADLBC |
+| tlf-kmplot.r      | Figure 14-1   | KM plot for Time to First Dermatologic Event: Safety population | ADSL, ADTTE |
+
+# Appendix I: Macros, Functions or Packages Submitted {.unnumbered}
+
+Below are the packages referenced in the analysis programs included in the submission. As the language noted in Section 7 is R, packages are listed and individual functions are not. Any additional information needed for the setup or implementation of analysis programs is described after the table.
+
+The table lists the 22 packages that the nine submitted programs attach with `library()` or call with `package::function`. Versions are those recorded in the submitted renv lockfile. Dependencies are the direct package dependencies (Imports and Depends), excluding base R packages.
+
+| **Macro/Function/Package Name** | **Version** | **Description/Purpose** | **Dependencies** | **Proprietary/Open-Source** |
+|---|---|---|---|---|
+| admiral | 0.10.1 | Derivation of ADaM datasets following CDISC ADaM concepts. | admiraldev, dplyr, hms, lifecycle, lubridate, magrittr, purrr, rlang, stringr, tidyr, tidyselect | Open-Source |
+| cowplot | 1.1.1 | Arrangement and annotation of the Kaplan-Meier figure. | ggplot2, gtable, rlang, scales | Open-Source |
+| dplyr | 1.1.0 | Data manipulation in analysis dataset and output programs. | cli, generics, glue, lifecycle, magrittr, pillar, R6, rlang, tibble, tidyselect, vctrs | Open-Source |
+| emmeans | 1.8.5 | Estimated marginal means and contrasts for the ANCOVA analysis. | estimability, mvtnorm, numDeriv | Open-Source |
+| ggplot2 | 3.4.1 | Graphics for the Kaplan-Meier figure. | cli, glue, gtable, isoband, lifecycle, MASS, mgcv, rlang, scales, tibble, vctrs, withr | Open-Source |
+| haven | 2.5.2 | Import of SDTM and ADaM datasets in XPT format. | cli, forcats, hms, lifecycle, readr, rlang, tibble, tidyselect, vctrs | Open-Source |
+| huxtable | 5.5.2 | Table construction for the primary endpoint table. | assertthat, commonmark, fansi, generics, glue, htmltools, memoise, R6, rlang, stringi, stringr, tidyselect, xml2 | Open-Source |
+| janitor | 2.2.0 | Data cleaning utilities used in the ADSL program. | dplyr, hms, lifecycle, lubridate, magrittr, purrr, rlang, snakecase, stringi, stringr, tidyr, tidyselect | Open-Source |
+| knitr | 1.42 | Sets document chunk options in the efficacy table and Kaplan-Meier figure programs. | evaluate, highr, xfun, yaml | Open-Source |
+| lubridate | 1.9.2 | Date and date-time handling in the ADAE program. | generics, timechange | Open-Source |
+| metacore | 0.1.2 | Container for the ADaM specification metadata read from `adam-pilot-3.xlsx`. | dplyr, magrittr, purrr, R6, readxl, rlang, stringr, tibble, tidyr, tidyselect, xml2 | Open-Source |
+| metatools | 0.1.5 | Use of metacore metadata to build and check analysis dataset variables. | dplyr, magrittr, metacore, purrr, rlang, stringr, tibble, tidyr | Open-Source |
+| pharmaRTF | 0.1.4 | RTF output of the primary endpoint table with titles and footnotes. | assertthat, huxtable, purrr, stringr | Open-Source |
+| pilot3utils | 0.0.2 | Utility functions developed for Pilot 3: formatting of ADaM variables and analysis results, and summary of the mixed model analysis. | dplyr, emmeans, glue, stringr, tibble, tidyr | Proprietary |
+| r2rtf | 1.0.1 | RTF output of the efficacy table. | None | Open-Source |
+| rtables | 0.6.0 | Table layout and tabulation for the demographic table. | formatters, htmltools, magrittr | Open-Source |
+| stringr | 1.5.0 | Character string manipulation. | cli, glue, lifecycle, magrittr, rlang, stringi, vctrs | Open-Source |
+| tibble | 3.2.0 | Data frame construction in the ADADAS program. | fansi, lifecycle, magrittr, pillar, pkgconfig, rlang, vctrs | Open-Source |
+| tidyr | 1.3.0 | Data reshaping in analysis dataset and output programs. | cli, dplyr, glue, lifecycle, magrittr, purrr, rlang, stringr, tibble, tidyselect, vctrs | Open-Source |
+| Tplyr | 1.1.0 | Summary tabulation for the primary endpoint table. | assertthat, dplyr, forcats, lifecycle, magrittr, purrr, rlang, stringr, tibble, tidyr, tidyselect | Open-Source |
+| visR | 0.3.1 | Survival estimation and Kaplan-Meier plotting. | broom, cowplot, dplyr, ggplot2, gridExtra, gtable, kableExtra, rlang, survival, tidyr | Open-Source |
+| xportr | 0.2.0 | Application of metadata to analysis datasets and export in XPT format. | cli, dplyr, glue, haven, janitor, magrittr, purrr, readr, rlang, stringr, tidyselect, tm | Open-Source |
+
+`pilot3utils` is classified as Proprietary because it is sponsor-developed, which follows the Completion Guideline. **To confirm:** its source code is published under GPL (>= 3) in the [RConsortium/submissions-pilot3-utilities](https://github.com/RConsortium/submissions-pilot3-utilities) repository, and no validation documentation is referenced in the submission materials.
+
+## Setup and Execution of Analysis Programs {.unnumbered}
+
+**Submission package structure.** The programs, datasets and package snapshot are located as follows.
+
+```
+m5/datasets/rconsortiumpilot3/
+├── tabulations/sdtm/            SDTM datasets (XPT), define.xml, blankcrf.pdf
+└── analysis/adam/
+    ├── datasets/                ADaM datasets (XPT), define.xml, adam-pilot-3.xlsx, adrg.pdf
+    └── programs/                adsl.r, adae.r, adadas.r, adlbc.r, adtte.r,
+                                 tlf-demographic.r, tlf-primary.r, tlf-efficacy.r, tlf-kmplot.r,
+                                 renv-lock.txt, pilot3utils_0.0.2.zip
+```
+
+**Package environment.** The package versions in the table above are recorded in the renv lockfile `renv-lock.txt`, which lists 122 packages for R 4.2.3 from the Posit Package Manager CRAN snapshot dated 2023-03-15. To restore the environment:
+
+1.  Install R 4.2.3.
+2.  Copy `renv-lock.txt` to `renv.lock` in a new project directory and restore the package library:
+
+    ``` r
+    install.packages("renv", repos = "https://packagemanager.posit.co/cran/2023-03-15")
+    renv::restore(lockfile = "renv.lock", prompt = FALSE)
+    ```
+
+3.  Install `pilot3utils` 0.0.2, which is not part of the lockfile. On Windows, install the submitted binary:
+
+    ``` r
+    install.packages("pilot3utils_0.0.2.zip", repos = NULL, type = "win.binary")
+    ```
+
+**Program execution.** Each program expects a `path` list that gives the locations of the SDTM datasets, the ADaM datasets and the outputs:
+
+``` r
+path <- list(
+  sdtm   = "path/to/tabulations/sdtm",
+  adam   = "path/to/analysis/adam/datasets",
+  output = "path/to/output"
+)
+```
+
+Because of the data dependencies described in Section 4.2, run the programs in this order: `adsl.r`, `adae.r`, `adadas.r`, `adlbc.r`, `adtte.r`, followed by the four output programs in any order. Write to a copy of the ADaM dataset directory to avoid overwriting the submitted datasets.
+
+{{< include _adrg-v2-qc-appendices.qmd >}}

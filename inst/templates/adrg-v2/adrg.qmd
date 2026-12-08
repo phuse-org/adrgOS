@@ -1,0 +1,330 @@
+---
+title: "Analysis Data Reviewer's Guide"
+subtitle: "\\<Sponsor Name\\>  \nStudy \\<Protocol Number\\>  \nADRG Template Version ccyy-mm-dd"
+toc: true
+toc-depth: 3
+number-sections: true
+format:
+  docx:
+    reference-doc: reference.docx
+  typst: default
+  html:
+    embed-resources: true
+---
+
+<!--
+Quarto representation of the PHUSE ADRG Template with LDCP v2.0
+(public review version, updated 9 January 2026).
+
+Headings, prompts, questions and tables match the Word template. Deviations are
+listed in README.md in this folder. Text in parentheses or angle brackets is a
+prompt to replace or remove.
+-->
+
+# Introduction
+
+## Purpose
+
+This document provides context for the analysis datasets and terminology that benefit from additional explanation beyond the Data Definition document (define.xml) for an individual study. In addition, this document provides a summary of ADaM conformance findings. \<Also included are details regarding \<legacy analysis data conversion to ADaM\> \<legacy tabulation data conversion to SDTM and then to ADaM\>.\>
+
+## Acronyms
+
+Standard industry acronyms and their expansions are provided in the Standard Acronym Reference Guide for Clinical Study Submission Documentation. Only study-specific or non-standard acronyms are listed below.
+
+| **Acronym** | **Translation** |
+|-------------|-----------------|
+|             |                 |
+|             |                 |
+|             |                 |
+|             |                 |
+|             |                 |
+
+## Study Data Standards and Dictionary Inventory
+
+| **Standard or Dictionary**  | **Versions Used**       |
+|-----------------------------|-------------------------|
+| SDTM                        |                         |
+| SDTM Controlled Terminology |                         |
+| ADaM                        |                         |
+| ADaM Controlled Terminology |                         |
+| Data Definitions            |                         |
+| TAUG (if applicable)        |                         |
+| Medications Dictionary      |                         |
+| Medical Events Dictionary   | Initial:<br>Final:      |
+| Other standards (optional)  |                         |
+
+## Source Data Used for Analysis Dataset Creation
+
+(insert your text here)
+
+Include the following text if applicable: Please refer to the Legacy Data Conversion Plan and Report Appendix for additional details.
+
+# Protocol Description
+
+## Protocol Number and Title
+
+Protocol Number:
+
+Protocol Title:
+
+Protocol Versions:
+
+(Note changes in protocol amendments that affected data analysis)
+
+## Protocol Design in Relation to ADaM Concepts
+
+(Insert a Graphic, table, or text here to describe how the definition of standard ADaM variables for treatment, analysis period, analysis phase, etc relate to the design of the protocol)
+
+# Analysis Considerations Related to Multiple Analysis Datasets
+
+## Estimands and Estimators
+
+| **Estimand/ Estimator ID** | **Descriptor** | **Description** |
+|----------------------------|----------------|-----------------|
+|                            |                |                 |
+
+## Core Variables
+
+Core variables are those that are represented across all/most analysis datasets.
+
+| **Variable Name** | **Variable Description**                |
+|-------------------|-----------------------------------------|
+| STUDYID           | Study identifier used for this protocol |
+| USUBJID           | Unique subject identifier               |
+| ESTzz\*FL         | Estimand zz Population Flag             |
+|                   |                                         |
+
+## Treatment Variables
+
+**ARM versus TRTxxP**
+
+Are the values of ARM equivalent in meaning to values of TRTxxP?
+
+\<Yes/No\> (insert additional text here or a mapping table or a figure)
+
+**ACTARM versus TRTxxA**
+
+If TRTxxA is used, then are the values of ACTARM equivalent in meaning to values of TRTxxA?
+
+\<Yes/No\> (insert additional text here or a mapping table or a figure)
+
+**Use of ADaM Treatment Variables in Analysis**
+
+Are both planned and actual treatment variables used in analysis?
+
+\<Yes/No\> (insert additional text here or a mapping table or a figure)
+
+**Use of ADaM Treatment Grouping Variables in Analysis**
+
+Are both planned and actual treatment grouping variables used in analysis?
+
+\<Yes/No\> (insert additional text here or a mapping table or a figure)
+
+## Participant Issues that Require Special Analysis Rules
+
+(insert your text here or indicate that there were no participant issues to be documented)
+
+## Use of Visit Windowing, Unscheduled Visits, and Record Selection
+
+Was windowing used in one or more analysis datasets?
+
+\<Yes/No\> (insert additional text here)
+
+Were unscheduled visits used in any analyses?
+
+\<Yes/No\> (insert additional text here)
+
+**Additional Content of Interest**
+
+\<See ADRG Completion Guidelines for additional content of interest, and include text here or remove this text\>.
+
+## Imputation/Derivation Methods
+
+If date imputation was performed, were the same rules used across analysis datasets?
+
+\<Yes/No\> (insert additional text here)
+
+If imputation was performed specific to estimands, were there rules that were used in multiple analysis datasets?
+
+\<Yes/No\> (insert additional text here)
+
+## Adjudication Data
+
+Is adjudication data present in the analysis data?
+
+\<Yes/No\> (If yes, describe the source and implementation of the adjudication data)
+
+**Additional Content of Interest**
+
+\<See ADRG Completion Guidelines for additional content of interest, and include text here or remove this text\>.
+
+# Analysis Data Creation and Processing Issues
+
+## Split Datasets
+
+(insert your text or table here or indicate there are no split datasets)
+
+## Data Dependencies
+
+(insert your text here or indicate there are no data dependencies)
+
+## Intermediate Datasets
+
+(insert your text here or indicate there are no intermediate datasets)
+
+# Analysis Dataset Descriptions
+
+## Overview
+
+Are data for screen failures, including data for run-in screening (for example, SDTM values of ARMCD='SCRNFAIL', or 'NOTASSGN') included in ADaM datasets?
+
+\<Yes/No\> \<insert additional text here\>
+
+Are data taken from an ongoing study?
+
+\<Yes/No\> \<insert additional text here\>
+
+Do the analysis datasets support all protocol- and statistical analysis plan-specified objectives?
+
+\<Yes/No\> (insert additional text here)
+
+Include all objectives listed in the protocol or SAP which are not supported in the analysis datasets and the reason for their absence.
+
+Were there any analysis datasets created to support ICH (E9) R1 estimands framework?
+
+\<Yes/No\> (if Yes, answer the following questions)
+
+What dataset(s) is/are used for storing the intercurrent events?
+
+\<insert additional text here\>
+
+What datasets and variables are used to support estimands analyses?
+
+\<insert additional text here\>
+
+Is there any additional information regarding implementation of estimands framework?
+
+\<insert additional text here\>
+
+**Additional Content of Interest**
+
+(See ADRG Completion Guidelines for additional content of interest, and include text here or remove this text).
+
+## Analysis Datasets
+
+| **Dataset - Dataset Label** | **Class** | **Efficacy (E) / Safety (S) / Immunogenicity (I)** | **Baseline or other participant characteristics** | **Other** | **Primary Objective** |
+|---|---|:---:|:---:|:---:|:---:|
+| [ADSL](#sec-adsl) - Subject Level Analysis Dataset | ADSL | | X | | X |
+| [ADICE](#sec-adice) - Intercurrent Events Analysis Dataset | OCCDS | E/S | | | X |
+| | | | | | |
+
+### ADSL - Subject Level Analysis Dataset {#sec-adsl}
+
+(insert your text here)
+
+(insert date imputation rules if applicable)
+
+### ADICE - Intercurrent Events Analysis Dataset \[would be adjusted if more than one dataset is used or if name is different\] {#sec-adice}
+
+(insert your text here)
+
+(insert date imputation rules if applicable)
+
+### Dataset - Dataset Label {#sec-dataset}
+
+(A new section is required for each dataset that is hyperlinked in the inventory table. This section should be copied to create a new section for each dataset. The text in the section header above must be edited to match the dataset name and label, and the section identifier in braces must match the link in the inventory table.)
+
+# Data Conformance Summary
+
+## Conformance Inputs
+
+| **Content** | **Software Name and Version** | **Version of Validation Rules** |
+|-------------|-------------------------------|---------------------------------|
+| Datasets    |                               |                                 |
+| Define-XML  |                               |                                 |
+
+Provide any additional compliance evaluation information:
+
+(Text here)
+
+## Issues Summary
+
+(insert your text here and/or use following table)
+
+| **Rule ID** | **Diagnostic Message** | **Severity** | **Dataset** | **Count (Issue Rate)** | **Explanation** |
+|-------------|------------------------|--------------|-------------|------------------------|-----------------|
+|             |                        |              |             |                        |                 |
+|             |                        |              |             |                        |                 |
+|             |                        |              |             |                        |                 |
+|             |                        |              |             |                        |                 |
+
+# Submission of Programs
+
+All programs for analysis datasets and primary and secondary efficacy results are submitted **using following software and configuration.**
+
+|                                          |     |
+|------------------------------------------|-----|
+| **Language**                             |     |
+| **Operating System / Platform**          |     |
+| **Software**                             |     |
+| **Initial Date (Time = 0) for Software** |     |
+| **Management Tool (if applicable)**      |     |
+
+## Analysis Dataset Programs
+
+(In general, SAS programs use Macro and R programs use Packages. Use either of them accordingly.)
+
+| **Program Name** | **Output** | **Macro/Packages Used** |
+|------------------|------------|-------------------------|
+|                  |            |                         |
+
+## Analysis Output Programs
+
+| **Program Name** | **Output Number** | **Title** | **Input Dataset** |
+|------------------|-------------------|-----------|-------------------|
+|                  |                   |           |                   |
+
+# Appendix I: Macros, Functions or Packages Submitted {.unnumbered}
+
+Below are the macros, functions and/or packages referenced in the analysis programs included in the submission. The language noted in section 7 above will determine whether macros, functions or packages are listed in the table. Any additional information needed for the setup or implementation of analysis programs is described below.
+
+| **Macro/Function/Package Name** | **Version (if applicable)** | **Description/Purpose** | **Dependencies** | **Proprietary/Open-Source** |
+|---------------------------------|-----------------------------|-------------------------|------------------|-----------------------------|
+|                                 |                             |                         |                  |                             |
+|                                 |                             |                         |                  |                             |
+
+(insert text here or remove this section)
+
+# Legacy Data Conversion Plan and Report Appendix {.unnumbered}
+
+## 1. Purpose {.unnumbered}
+
+The purpose of this appendix is to document the traceability of key output analysis results with ADaM when the analysis results were generated using a legacy process.
+
+Because of transformations required during ADaM conversion, some of the terms, categories and data formats used in the tabulation data have been translated into CDISC standard formats in the ADaM data. This appendix identifies differences between the legacy analysis and ADaM data, and explains how ADaM represents the equivalent data.
+
+## 2. Conversion Data Flow {.unnumbered}
+
+The legacy data was converted to SDTM/ADaM as described in the following data flow diagram.
+
+**Rationale:**
+
+(Text here)
+
+## 3. Converted Data Summary {.unnumbered}
+
+### 3.1 Issues Encountered and Resolved {.unnumbered}
+
+-   (Text and/or table here)
+
+-   (Text and/or table here)
+
+## 4. Traceability Data Flow {.unnumbered}
+
+The legacy data traceability from collection to submission is described in the following data flow diagram.
+
+## 5. Outstanding Issues {.unnumbered}
+
+-   (Text and/or table here)
+
+-   (Text and/or table here)

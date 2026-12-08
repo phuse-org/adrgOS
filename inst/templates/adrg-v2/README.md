@@ -1,0 +1,66 @@
+# ADRG Template v2.0 (Quarto)
+
+`adrg.qmd` is a Quarto representation of the PHUSE *ADRG Template with LDCP v2.0*
+(public review version, updated 9 January 2026). The source Word file is kept in
+[phuse-org/OSDocuMeta](https://github.com/phuse-org/OSDocuMeta/tree/update-proposals-readme/dev/Proposals).
+
+The template is language-agnostic, like the Word file. Guidance for R submissions
+is in the *Completion Guideline for Open-Source (R) ADRG Submission v2*, and a
+worked example is in `dev/pilot3/adrg-v2.qmd`.
+
+## Files
+
+| File             | Purpose                                                          |
+|------------------|------------------------------------------------------------------|
+| `adrg.qmd`       | The blank template                                               |
+| `reference.docx` | Word styles, header and footer taken from the PHUSE Word template |
+
+## Rendering
+
+``` bash
+quarto render adrg.qmd              # all formats
+quarto render adrg.qmd --to docx    # Word
+quarto render adrg.qmd --to typst   # PDF
+quarto render adrg.qmd --to html    # preview
+```
+
+PDF output uses Typst, which is bundled with Quarto, so no LaTeX installation is
+needed.
+
+## How the template was read
+
+The Word file contains tracked changes and comments. The template reflects the
+document with all tracked changes accepted.
+
+## Deviations from the Word template
+
+The headings, prompts, questions and tables match the Word file. The following
+defects in the Word file are corrected here and should be reported back to the
+template authors.
+
+| Location | Word template | This template |
+|---|---|---|
+| Table of contents | Lists 7.3 Macro/Function Programs, 7.4 Proprietary R Packages and 7.5 Open-source R Analysis Packages, which are not in the body | Generated from the headings |
+| Table of contents | Calls Appendix I "Lab Reference Ranges for Specific Populations Supporting Analysis" and lists an Appendix II | Appendix I is "Macros, Functions or Packages Submitted", as in the body; no Appendix II |
+| Table of contents | Section 3.4 is "Subject Issues"; the body says "Participant Issues" | "Participant Issues" |
+| Table of contents | "Adjudication Data" is missing, and 7.1 is "ADaM Programs" | Adjudication Data is 3.7; 7.1 is "Analysis Dataset Programs", as in the body |
+| Section 5.2 | The Efficacy/Safety/Immunogenicity column header contains duplicated, truncated text | "Efficacy (E) / Safety (S) / Immunogenicity (I)" |
+| Section 7 | Two empty tables follow the software table, and an empty table under a blank heading follows 7.2 (left over from deleted examples and the former Macro/Function Programs section) | Removed |
+| Section 7.1 | Column header reads "Macro/PackagesUsed" | "Macro/Packages Used" |
+| Appendix I | Heading reads "Appendix I- Macros, ..." and is followed by three empty headings | "Appendix I: Macros, ..."; empty headings removed |
+
+Two changes follow from the move to Quarto:
+
+-   Dataset sections under 5.2 are numbered automatically. The Word template's
+    instruction to edit the header number by hand is replaced by an instruction to
+    keep the section identifier in step with the inventory table link.
+-   The Legacy Data Conversion Plan and Report Appendix restarts its numbering at 1
+    in the Word file. Its headings are unnumbered in Quarto, with the numbers typed
+    into the heading text.
+
+## Known limitation
+
+The Word header taken from `reference.docx` builds its left-hand text from the
+document title. In the Word template the title-styled line is
+"Study \<Protocol Number\>"; in the rendered docx it is "Analysis Data Reviewer's
+Guide", so the header needs editing in Word after rendering.

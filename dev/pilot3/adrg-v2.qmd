@@ -7,9 +7,18 @@ number-sections: true
 format:
   docx:
     reference-doc: ../../inst/templates/adrg-v2/reference.docx
-  typst: default
+  typst:
+    section-numbering: 1.1.1
+    include-before-body:
+      text: |
+        #set table(stroke: 0.5pt + black, inset: (x: 6pt, y: 6pt))
+        #show table.cell: set par(justify: false)
+        #show table.cell: set text(hyphenate: false)
   html:
     embed-resources: true
+    include-in-header:
+      text: |
+        <style>table.table td, table.table th { border: 1px solid #555; }</style>
 ---
 
 <!--
@@ -41,6 +50,8 @@ Standard industry acronyms and their expansions are provided in the Standard Acr
 | TTS         | Transdermal Therapeutic System                         |
 | TTDE        | Time to First Dermatologic Event (ADTTE parameter code) |
 
+: {tbl-colwidths="[25,75]"}
+
 ## Study Data Standards and Dictionary Inventory
 
 | **Standard or Dictionary**  | **Versions Used**                                             |
@@ -52,8 +63,10 @@ Standard industry acronyms and their expansions are provided in the Standard Acr
 | Data Definitions            | Define-XML v2.0                                               |
 | TAUG (if applicable)        | Not applicable                                                |
 | Medications Dictionary      | Not applicable. No concomitant medication analysis dataset is submitted. |
-| Medical Events Dictionary   | Initial: MedDRA version 8.0<br>Final: MedDRA version 8.0      |
+| Medical Events Dictionary   | Initial and final: MedDRA version 8.0      |
 | Other standards (optional)  | None                                                          |
+
+: {tbl-colwidths="[35,65]"}
 
 ## Source Data Used for Analysis Dataset Creation
 
@@ -97,6 +110,8 @@ No estimands are defined for this study. The protocol and statistical analysis p
 |----------------------------|----------------|-----------------|
 | Not applicable             | Not applicable | Not applicable  |
 
+: {tbl-colwidths="[30,30,40]"}
+
 ## Core Variables
 
 Core variables are those that are represented across all/most analysis datasets. The variables below are ADSL variables present in at least three of the four other analysis datasets (ADAE, ADADAS, ADLBC, ADTTE). Estimand population flags (ESTzz\*FL) are not applicable.
@@ -115,6 +130,8 @@ Core variables are those that are represented across all/most analysis datasets.
 | RACEN             | Race (N)                            |
 | SEX               | Sex                                 |
 | SAFFL             | Safety Population Flag              |
+
+: {tbl-colwidths="[30,70]"}
 
 ## Treatment Variables
 
@@ -195,6 +212,8 @@ There are no split datasets.
 | ADLBC                | ADSL                                         |
 | ADTTE                | ADSL, ADAE                                   |
 
+: {tbl-colwidths="[35,65]"}
+
 ## Intermediate Datasets
 
 There are no intermediate datasets.
@@ -228,6 +247,8 @@ No.
 | [ADAE](#sec-adae) - Adverse Events Analysis Dataset       | OCCDS | S   |   |   |   |
 | [ADLBC](#sec-adlbc) - Analysis Dataset Lab Blood Chemistry | BDS  | S   |   |   |   |
 | [ADTTE](#sec-adtte) - AE Time To 1st Derm. Event Analysis | BDS   | S   |   |   |   |
+
+: {tbl-colwidths="[32,10,18,16,10,14]"}
 
 ### ADSL - Subject-Level Analysis Dataset {#sec-adsl}
 
@@ -263,6 +284,8 @@ ADTTE contains one observation per parameter per subject. ADTTE is specifically 
 | Datasets    | Pinnacle 21 Community 4.0.2    | **To confirm** (not recorded)   |
 | Define-XML  | Pinnacle 21 Community 4.0.2    | **To confirm** (not recorded)   |
 
+: {tbl-colwidths="[20,40,40]"}
+
 Additional compliance evaluation information: the R-generated ADaM datasets were compared against the original CDISC pilot ADaM datasets, created in SAS, as a QC step. The findings and their explanations are provided in Appendix II, and common issues met during ADaM generation in Appendix III.
 
 ## Issues Summary
@@ -270,6 +293,8 @@ Additional compliance evaluation information: the R-generated ADaM datasets were
 | **Rule ID** | **Diagnostic Message** | **Severity** | **Dataset** | **Count (Issue Rate)** | **Explanation** |
 |---|---|---|---|---|---|
 | AD1012 | Secondary custom variable is present but its primary variable is not present | **To confirm** | ADSL | 1 (50.00%) | This is a sponsor extension to the ADaM model. The VISNUMEN \[End of Trt Visit (Vis 12 or Early Term.)\] variable is an integer variable which is not related to any character variable. |
+
+: {tbl-colwidths="[12,22,12,10,14,30]"}
 
 # Submission of Programs
 
@@ -283,6 +308,8 @@ All programs for analysis datasets and primary and secondary efficacy results ar
 | **Initial Date (Time = 0) for Software** | 01 January 1970 |
 | **Management Tool (if applicable)** | renv 0.17.0, with the Posit Package Manager CRAN snapshot dated 2023-03-15 |
 
+: {tbl-colwidths="[40,60]"}
+
 ## Analysis Dataset Programs
 
 | **Program Name** | **Output** | **Macro/Packages Used** |
@@ -293,6 +320,8 @@ All programs for analysis datasets and primary and secondary efficacy results ar
 | adlbc.r  | adlbc.xpt  | admiral, dplyr, haven, metacore, metatools, stringr, tidyr, xportr |
 | adtte.r  | adtte.xpt  | admiral, dplyr, haven, metacore, metatools, pilot3utils, tidyr, xportr |
 
+: {tbl-colwidths="[18,18,64]"}
+
 ## Analysis Output Programs
 
 | **Program Name** | **Output Number** | **Title** | **Input Dataset** |
@@ -302,13 +331,15 @@ All programs for analysis datasets and primary and secondary efficacy results ar
 | tlf-efficacy.r    | Table 14-3.02 | ANCOVA of Change from Baseline at Week 20 | ADSL, ADLBC |
 | tlf-kmplot.r      | Figure 14-1   | KM plot for Time to First Dermatologic Event: Safety population | ADSL, ADTTE |
 
+: {tbl-colwidths="[22,16,42,20]"}
+
 # Appendix I: Macros, Functions or Packages Submitted {.unnumbered}
 
 Below are the packages referenced in the analysis programs included in the submission. As the language noted in Section 7 is R, packages are listed and individual functions are not. Any additional information needed for the setup or implementation of analysis programs is described after the table.
 
 The table lists the 22 packages that the nine submitted programs attach with `library()` or call with `package::function`. Versions are those recorded in the submitted renv lockfile. Dependencies are the direct package dependencies (Imports and Depends), excluding base R packages.
 
-| **Macro/Function/Package Name** | **Version** | **Description/Purpose** | **Dependencies** | **Proprietary/Open-Source** |
+| **Macro/Function/ Package Name** | **Version** | **Description/Purpose** | **Dependencies** | **Proprietary/ Open-Source** |
 |---|---|---|---|---|
 | admiral | 0.10.1 | Derivation of ADaM datasets following CDISC ADaM concepts. | admiraldev, dplyr, hms, lifecycle, lubridate, magrittr, purrr, rlang, stringr, tidyr, tidyselect | Open-Source |
 | cowplot | 1.1.1 | Arrangement and annotation of the Kaplan-Meier figure. | ggplot2, gtable, rlang, scales | Open-Source |
@@ -332,6 +363,8 @@ The table lists the 22 packages that the nine submitted programs attach with `li
 | Tplyr | 1.1.0 | Summary tabulation for the primary endpoint table. | assertthat, dplyr, forcats, lifecycle, magrittr, purrr, rlang, stringr, tibble, tidyr, tidyselect | Open-Source |
 | visR | 0.3.1 | Survival estimation and Kaplan-Meier plotting. | broom, cowplot, dplyr, ggplot2, gridExtra, gtable, kableExtra, rlang, survival, tidyr | Open-Source |
 | xportr | 0.2.0 | Application of metadata to analysis datasets and export in XPT format. | cli, dplyr, glue, haven, janitor, magrittr, purrr, readr, rlang, stringr, tidyselect, tm | Open-Source |
+
+: {tbl-colwidths="[17,10,28,29,16]"}
 
 `pilot3utils` is classified as Proprietary because it is sponsor-developed, which follows the Completion Guideline. **To confirm:** its source code is published under GPL (>= 3) in the [RConsortium/submissions-pilot3-utilities](https://github.com/RConsortium/submissions-pilot3-utilities) repository, and no validation documentation is referenced in the submission materials.
 

@@ -10,10 +10,15 @@ worked example is in `dev/pilot3/adrg-v2.qmd`.
 
 ## Files
 
-| File             | Purpose                                                          |
-|------------------|------------------------------------------------------------------|
-| `adrg.qmd`       | The blank template                                               |
-| `reference.docx` | Word styles, header and footer taken from the PHUSE Word template |
+| File                         | Purpose                                                                      |
+|------------------------------|------------------------------------------------------------------------------|
+| `adrg.qmd`                   | The blank ADRG template                                                      |
+| `reference.docx`             | Word styles, header and footer taken from the PHUSE Word template            |
+| `completion-guideline-r.qmd` | The Completion Guideline for Open-Source (R) ADRG Submission v2, as Quarto   |
+| `reference-guideline.docx`   | Word styles, header and footer taken from the Completion Guideline Word file |
+
+The two reference documents are built from the PHUSE Word files with
+`dev/make_adrg_reference_docx.py`. Run it again when a Word file changes.
 
 ## Rendering
 
@@ -25,7 +30,7 @@ quarto render adrg.qmd --to html    # preview
 ```
 
 PDF output uses Typst, which is bundled with Quarto, so no LaTeX installation is
-needed.
+needed. The same commands apply to `completion-guideline-r.qmd`.
 
 ## How the template was read
 
@@ -58,9 +63,11 @@ Two changes follow from the move to Quarto:
     in the Word file. Its headings are unnumbered in Quarto, with the numbers typed
     into the heading text.
 
-## Known limitation
+## Known limitations
 
-The Word header taken from `reference.docx` builds its left-hand text from the
-document title. In the Word template the title-styled line is
-"Study \<Protocol Number\>"; in the rendered docx it is "Analysis Data Reviewer's
-Guide", so the header needs editing in Word after rendering.
+-   The Word page header reads "Study \<Protocol Number\>", as in the Word
+    template, where it is looked up from the title page. In the rendered docx it
+    is fixed text, so replace the protocol number in the header in Word after
+    rendering.
+-   The Standards and Dictionary Inventory table (1.3) is written as a grid table
+    so that "Initial:" and "Final:" sit on separate lines in every output format.

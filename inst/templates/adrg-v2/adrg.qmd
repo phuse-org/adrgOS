@@ -7,9 +7,18 @@ number-sections: true
 format:
   docx:
     reference-doc: reference.docx
-  typst: default
+  typst:
+    section-numbering: 1.1.1
+    include-before-body:
+      text: |
+        #set table(stroke: 0.5pt + black, inset: (x: 6pt, y: 7pt))
+        #show table.cell: set par(justify: false)
+        #show table.cell: set text(hyphenate: false)
   html:
     embed-resources: true
+    include-in-header:
+      text: |
+        <style>table.table td, table.table th { border: 1px solid #555; height: 1.9em; }</style>
 ---
 
 <!--
@@ -39,19 +48,33 @@ Standard industry acronyms and their expansions are provided in the Standard Acr
 |             |                 |
 |             |                 |
 
+: {tbl-colwidths="[25,75]"}
+
 ## Study Data Standards and Dictionary Inventory
 
-| **Standard or Dictionary**  | **Versions Used**       |
-|-----------------------------|-------------------------|
-| SDTM                        |                         |
-| SDTM Controlled Terminology |                         |
-| ADaM                        |                         |
-| ADaM Controlled Terminology |                         |
-| Data Definitions            |                         |
-| TAUG (if applicable)        |                         |
-| Medications Dictionary      |                         |
-| Medical Events Dictionary   | Initial:<br>Final:      |
-| Other standards (optional)  |                         |
++-------------------------------+-----------------------------------------------+
+| **Standard or Dictionary**    | **Versions Used**                             |
++===============================+===============================================+
+| SDTM                          |                                               |
++-------------------------------+-----------------------------------------------+
+| SDTM Controlled Terminology   |                                               |
++-------------------------------+-----------------------------------------------+
+| ADaM                          |                                               |
++-------------------------------+-----------------------------------------------+
+| ADaM Controlled Terminology   |                                               |
++-------------------------------+-----------------------------------------------+
+| Data Definitions              |                                               |
++-------------------------------+-----------------------------------------------+
+| TAUG (if applicable)          |                                               |
++-------------------------------+-----------------------------------------------+
+| Medications Dictionary        |                                               |
++-------------------------------+-----------------------------------------------+
+| Medical Events Dictionary     | Initial:                                      |
+|                               |                                               |
+|                               | Final:                                        |
++-------------------------------+-----------------------------------------------+
+| Other standards (optional)    |                                               |
++-------------------------------+-----------------------------------------------+
 
 ## Source Data Used for Analysis Dataset Creation
 
@@ -83,6 +106,8 @@ Protocol Versions:
 |----------------------------|----------------|-----------------|
 |                            |                |                 |
 
+: {tbl-colwidths="[25,25,50]"}
+
 ## Core Variables
 
 Core variables are those that are represented across all/most analysis datasets.
@@ -93,6 +118,8 @@ Core variables are those that are represented across all/most analysis datasets.
 | USUBJID           | Unique subject identifier               |
 | ESTzz\*FL         | Estimand zz Population Flag             |
 |                   |                                         |
+
+: {tbl-colwidths="[30,70]"}
 
 ## Treatment Variables
 
@@ -218,6 +245,8 @@ Is there any additional information regarding implementation of estimands framew
 | [ADICE](#sec-adice) - Intercurrent Events Analysis Dataset | OCCDS | E/S | | | X |
 | | | | | | |
 
+: {tbl-colwidths="[30,12,18,16,10,14]"}
+
 ### ADSL - Subject Level Analysis Dataset {#sec-adsl}
 
 (insert your text here)
@@ -243,6 +272,8 @@ Is there any additional information regarding implementation of estimands framew
 | Datasets    |                               |                                 |
 | Define-XML  |                               |                                 |
 
+: {tbl-colwidths="[20,40,40]"}
+
 Provide any additional compliance evaluation information:
 
 (Text here)
@@ -258,6 +289,8 @@ Provide any additional compliance evaluation information:
 |             |                        |              |             |                        |                 |
 |             |                        |              |             |                        |                 |
 
+: {tbl-colwidths="[10,25,12,12,16,25]"}
+
 # Submission of Programs
 
 All programs for analysis datasets and primary and secondary efficacy results are submitted **using following software and configuration.**
@@ -270,6 +303,8 @@ All programs for analysis datasets and primary and secondary efficacy results ar
 | **Initial Date (Time = 0) for Software** |     |
 | **Management Tool (if applicable)**      |     |
 
+: {tbl-colwidths="[45,55]"}
+
 ## Analysis Dataset Programs
 
 (In general, SAS programs use Macro and R programs use Packages. Use either of them accordingly.)
@@ -278,11 +313,15 @@ All programs for analysis datasets and primary and secondary efficacy results ar
 |------------------|------------|-------------------------|
 |                  |            |                         |
 
+: {tbl-colwidths="[30,25,45]"}
+
 ## Analysis Output Programs
 
 | **Program Name** | **Output Number** | **Title** | **Input Dataset** |
 |------------------|-------------------|-----------|-------------------|
 |                  |                   |           |                   |
+
+: {tbl-colwidths="[25,20,35,20]"}
 
 # Appendix I: Macros, Functions or Packages Submitted {.unnumbered}
 
@@ -293,17 +332,19 @@ Below are the macros, functions and/or packages referenced in the analysis progr
 |                                 |                             |                         |                  |                             |
 |                                 |                             |                         |                  |                             |
 
+: {tbl-colwidths="[26,14,26,16,18]"}
+
 (insert text here or remove this section)
 
 # Legacy Data Conversion Plan and Report Appendix {.unnumbered}
 
-## 1. Purpose {.unnumbered}
+## 1.&nbsp;Purpose {.unnumbered}
 
 The purpose of this appendix is to document the traceability of key output analysis results with ADaM when the analysis results were generated using a legacy process.
 
 Because of transformations required during ADaM conversion, some of the terms, categories and data formats used in the tabulation data have been translated into CDISC standard formats in the ADaM data. This appendix identifies differences between the legacy analysis and ADaM data, and explains how ADaM represents the equivalent data.
 
-## 2. Conversion Data Flow {.unnumbered}
+## 2.&nbsp;Conversion Data Flow {.unnumbered}
 
 The legacy data was converted to SDTM/ADaM as described in the following data flow diagram.
 
@@ -311,7 +352,7 @@ The legacy data was converted to SDTM/ADaM as described in the following data fl
 
 (Text here)
 
-## 3. Converted Data Summary {.unnumbered}
+## 3.&nbsp;Converted Data Summary {.unnumbered}
 
 ### 3.1 Issues Encountered and Resolved {.unnumbered}
 
@@ -319,11 +360,11 @@ The legacy data was converted to SDTM/ADaM as described in the following data fl
 
 -   (Text and/or table here)
 
-## 4. Traceability Data Flow {.unnumbered}
+## 4.&nbsp;Traceability Data Flow {.unnumbered}
 
 The legacy data traceability from collection to submission is described in the following data flow diagram.
 
-## 5. Outstanding Issues {.unnumbered}
+## 5.&nbsp;Outstanding Issues {.unnumbered}
 
 -   (Text and/or table here)
 

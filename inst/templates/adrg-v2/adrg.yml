@@ -5,12 +5,12 @@
 # define.xml files. Paths are relative to this file.
 
 paths:
-  programs:        # folder that holds the analysis programs
-  lockfile:        # renv lockfile, e.g. renv.lock
+  programs:        # folder that holds the analysis programs (subfolders are searched)
+  lockfile:        # lockfile of renv (renv.lock) or uvr (uvr.lock)
   define:          # define.xml of the analysis (ADaM) data
-  sdtm_define:     # define.xml of the tabulation (SDTM) data
-  adam:            # folder that holds the analysis datasets (adsl.xpt)
-  sdtm:            # folder that holds the tabulation datasets (dm.xpt)
+  sdtm_define:     # define.xml of the tabulation (SDTM) data, when it is a separate file
+  adam:            # folder that holds the analysis datasets (adsl as xpt, parquet, rds or sas7bdat)
+  sdtm:            # folder that holds the tabulation datasets (dm)
   issues:          # issue summary of the validation report (.csv or .xlsx)
 
 # Draft mode: the rendered document starts with the completion status and marks
@@ -21,6 +21,9 @@ draft: false
 programs:
   datasets: '^ad.*\.[rR]$'
   outputs: '^tlf.*\.[rR]$'
+  # Optional: programs that the others source, such as shared helpers. The
+  # packages they use are added to Appendix I.
+  # helpers: '^_.*\.[rR]$'
 
 # Standards and dictionaries for Section 1.3 that are not in the define.xml
 # files, or that should replace what is read from them. Keys: sdtm, sdtm_ct,

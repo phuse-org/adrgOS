@@ -4,10 +4,12 @@
 \alias{adrg_conformance_inputs}
 \title{Conformance inputs (ADRG Section 6.1)}
 \usage{
-adrg_conformance_inputs(conformance = list())
+adrg_conformance_inputs(conformance = list(), report = NULL)
 }
 \arguments{
 \item{conformance}{List of software and rule versions; see above.}
+
+\item{report}{Path to the validation report, as given to \code{\link[=adrg_issues]{adrg_issues()}}.}
 }
 \value{
 A data frame with the columns \code{Content}, \verb{Software Name and Version}
@@ -19,6 +21,11 @@ Builds the Conformance Inputs table of the ADRG: the software and the
 version of the validation rules used to check the datasets and the
 define.xml. These are supplied through \code{conformance}, a list with the
 entries \code{datasets} and \code{define}, each a list with \code{software} and \code{rules}.
+}
+\details{
+When \code{report} is a Pinnacle 21 Excel report, the software and the rules
+configuration for the datasets are read from its summary sheet. Entries in
+\code{conformance} replace what is read.
 }
 \examples{
 adrg_conformance_inputs(list(

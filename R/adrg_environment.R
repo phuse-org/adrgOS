@@ -44,15 +44,15 @@ adrg_environment <- function(lockfile = NULL, environment = list()) {
 }
 
 read_lockfile_all <- function(lockfile) {
-  if (!file.exists(lockfile)) {
-    stop("Lockfile not found: ", lockfile, call. = FALSE)
-  }
-  jsonlite::read_json(lockfile)
+  read_lock(lockfile)
 }
 
 lock_management_tool <- function(lock) {
   if (!length(lock)) {
     return("")
+  }
+  if (!identical(lock$Tool %||% "renv", "renv")) {
+    return(lock$Tool)
   }
   renv_version <- lock$Packages$renv$Version
   tool <- if (is.null(renv_version)) "renv" else paste("renv", renv_version)

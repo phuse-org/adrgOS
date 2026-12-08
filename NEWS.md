@@ -12,5 +12,8 @@
   yes/no questions of the ADRG from the study's data and metadata.
 * Added `adrg_status()` and a draft mode (`adrg_draft_report()`), which report
   what is generated, to confirm and still to do in an ADRG.
+* The table functions read more kinds of study: uvr lockfiles, Parquet
+  datasets, a single define.xml for tabulation and analysis data, Define-XML
+  2.1 standards, programs in subfolders, and Pinnacle 21 Excel reports.
 * Added the vignette "Writing an ADRG from the Quarto template".
 * Initial R package.

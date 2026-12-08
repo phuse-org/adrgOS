@@ -18,7 +18,9 @@ alphabetical order.
 Finds the data files a program reads, such as \code{adsl.xpt}. The program is
 parsed, not run. A file counts as read when its name appears inside a call to
 a function whose name suggests reading (for example \code{read_xpt()} or
-\code{readRDS()}), and not inside one that suggests writing.
+\code{readRDS()}), and not inside one that suggests writing. An analysis dataset
+named without an extension, as in \code{load_adam("adsl")}, is also found when it
+is given directly to such a function.
 }
 \examples{
 program <- tempfile(fileext = ".r")

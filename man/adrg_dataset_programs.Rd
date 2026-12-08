@@ -24,6 +24,8 @@ completion guideline for R submissions, packages are listed and individual
 functions are not.
 }
 \details{
-The output dataset name is taken from the program name, so \code{adsl.r} is
-reported as creating \code{adsl.xpt}.
+The output dataset is the data file the program writes that has the name of
+the program, such as \code{adsl.parquet} for \code{adsl.r}. When the program writes no
+such file, the name is taken from the program name with the extension
+\code{.xpt}.
 }

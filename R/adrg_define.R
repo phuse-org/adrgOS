@@ -34,6 +34,7 @@ read_define <- function(path) {
       name = xml2::xml_attr(groups, "Name"),
       label = trimws(xml2::xml_text(xml2::xml_find_first(groups, "./Description/TranslatedText"))),
       class = define_class(groups),
+      purpose = xml2::xml_attr(groups, "Purpose"),
       structure = xml2::xml_attr(groups, "Structure"),
       stringsAsFactors = FALSE
     )
@@ -47,6 +48,20 @@ define_class <- function(groups) {
   ifelse(is.na(class), element, class)
 }
 
+# The analysis datasets of a define.xml. One that also describes tabulation
+# datasets marks each dataset with its purpose.
+analysis_datasets <- function(datasets) {
+  analysis <- datasets$purpose %in% "Analysis"
+  if (any(analysis)) datasets[analysis, , drop = FALSE] else datasets
+}
+
+# The variables of the analysis datasets of a define.xml.
+analysis_variables <- function(define) {
+  variables <- extract_variable_info_from_define(define)
+  keep <- analysis_datasets(read_define(define)$datasets)$name
+  variables[variables$Dataset %in% keep, , drop = FALSE]
+}
+
 join_versions <- function(x) {
   x <- x[!is.na(x) & nzchar(x)]
   paste(x[!duplicated(toupper(x))], collapse = "; ")
@@ -56,6 +71,9 @@ join_versions <- function(x) {
 #'
 #' Builds the Study Data Standards and Dictionary Inventory table of the ADRG
 #' from the define.xml files of the analysis and tabulation data.
+#'
+#' One define.xml that describes both the tabulation and the analysis datasets
+#' can be given as `define` alone.
 #'
 #' The standard and its version, the Define-XML version and the dictionaries
 #' (MedDRA, WHODrug) are read from the define.xml files. Controlled terminology
@@ -91,10 +109,17 @@ adrg_standards <- function(define = NULL, sdtm_define = NULL, standards = list()
 
   adam <- if (is.null(define)) NULL else read_define(define)
   sdtm <- if (is.null(sdtm_define)) NULL else read_define(sdtm_define)
-  standard <- function(meta) join_versions(paste(meta$standard_name, meta$standard_version))
-  terminology <- function(meta, set) {
-    s <- meta$standards
-    s <- s[s$type %in% "CT" & s$publishing_set %in% set, , drop = FALSE]
+  # Define-XML 2.0 names one standard for the file; 2.1 lists them all.
+  listed <- rbind(adam$standards, sdtm$standards)
+  standard <- function(meta, set) {
+    if (!is.null(meta) && !is.na(meta$standard_name)) {
+      return(join_versions(paste(meta$standard_name, meta$standard_version)))
+    }
+    s <- listed[listed$type %in% "IG" & listed$publishing_set %in% set, , drop = FALSE]
+    join_versions(paste(s$name, s$version))
+  }
+  terminology <- function(set) {
+    s <- listed[listed$type %in% "CT" & listed$publishing_set %in% set, , drop = FALSE]
     join_versions(paste(s$name, s$version))
   }
   dictionary <- function(pattern) {
@@ -103,14 +128,12 @@ adrg_standards <- function(define = NULL, sdtm_define = NULL, standards = list()
     join_versions(paste(d$dictionary, d$version))
   }
 
-  if (!is.null(sdtm)) {
-    values[["sdtm"]] <- standard(sdtm)
-    values[["sdtm_ct"]] <- terminology(sdtm, "SDTM")
-  }
-  if (!is.null(adam)) {
-    values[["adam"]] <- standard(adam)
-    values[["adam_ct"]] <- terminology(adam, "ADaM")
-    values[["define"]] <- paste("Define-XML", adam$define_version)
+  if (!is.null(adam) || !is.null(sdtm)) {
+    values[["sdtm"]] <- standard(sdtm, "SDTM")
+    values[["sdtm_ct"]] <- terminology("SDTM")
+    values[["adam"]] <- standard(adam, "ADaM")
+    values[["adam_ct"]] <- terminology("ADaM")
+    values[["define"]] <- paste("Define-XML", (adam %||% sdtm)$define_version)
   }
   if (!is.null(adam) || !is.null(sdtm)) {
     values[["medications"]] <- dictionary("who")
@@ -160,7 +183,7 @@ adrg_core_variables <- function(define = NULL, min_share = 0.5) {
     ))
   }
 
-  variables <- extract_variable_info_from_define(define)
+  variables <- analysis_variables(define)
   others <- setdiff(unique(variables$Dataset), "ADSL")
   common <- extract_common_adsl_variables(
     variables,
@@ -195,15 +218,20 @@ adrg_core_variables <- function(define = NULL, min_share = 0.5) {
 #'
 #' Each dataset name links to the section that describes it. Give that section
 #' the identifier `sec-` followed by the dataset name in lower case, for example
-#' `### ADSL - Subject-Level Analysis Dataset {#sec-adsl}`.
+#' `### ADSL - Subject-Level Analysis Dataset {#sec-adsl}`. A dataset whose
+#' section is not yet in the document is listed without a link, and
+#' [adrg_status()] reports the sections that are missing.
 #'
 #' @param define Path to the define.xml of the analysis (ADaM) data. `NULL`
 #'   gives the rows of the blank template.
 #' @param datasets Named list of details per dataset; see above.
+#' @param sections Identifiers of the sections in the document, used to decide
+#'   which datasets to link. `NULL` reads them from the document being
+#'   rendered; outside a render every dataset is linked.
 #'
 #' @return A data frame with the columns of the template table.
 #' @export
-adrg_datasets <- function(define = NULL, datasets = list()) {
+adrg_datasets <- function(define = NULL, datasets = list(), sections = NULL) {
   if (is.null(define)) {
     meta <- data.frame(
       name = c("ADSL", "ADICE", ""),
@@ -216,7 +244,7 @@ adrg_datasets <- function(define = NULL, datasets = list()) {
       ADICE = list(purpose = "E/S", primary = TRUE)
     )
   } else {
-    meta <- read_define(define)$datasets
+    meta <- analysis_datasets(read_define(define)$datasets)
     datasets <- utils::modifyList(list(ADSL = list(baseline = TRUE)), datasets)
   }
 
@@ -230,11 +258,17 @@ adrg_datasets <- function(define = NULL, datasets = list()) {
     vapply(meta$name, function(n) if (isTRUE(datasets[[n]][[field]])) "X" else "", character(1))
   }
   purpose <- vapply(meta$name, function(n) as.character(datasets[[n]]$purpose %||% ""), character(1))
+  sections <- sections %||% document_sections()
+  linked <- is.null(sections) | paste0("sec-", tolower(meta$name)) %in% sections
 
   data.frame(
     `Dataset - Dataset Label` = ifelse(
       nzchar(meta$name),
-      sprintf("[%s](#sec-%s) - %s", meta$name, tolower(meta$name), meta$label),
+      ifelse(
+        linked,
+        sprintf("[%s](#sec-%s) - %s", meta$name, tolower(meta$name), meta$label),
+        sprintf("%s - %s", meta$name, meta$label)
+      ),
       ""
     ),
     Class = unname(class),
@@ -245,4 +279,19 @@ adrg_datasets <- function(define = NULL, datasets = list()) {
     check.names = FALSE,
     stringsAsFactors = FALSE
   )
+}
+
+# Identifiers of the sections of a document, such as "sec-adsl".
+section_ids <- function(lines) {
+  found <- regmatches(lines, gregexpr("\\{#[A-Za-z0-9_-]+", lines))
+  sub("^\\{#", "", unlist(found))
+}
+
+# The section identifiers of the document being rendered, or NULL outside a
+# render.
+document_sections <- function(input = knitr::current_input(dir = TRUE)) {
+  if (is.null(input) || !file.exists(input)) {
+    return(NULL)
+  }
+  section_ids(read_qmd(input))
 }

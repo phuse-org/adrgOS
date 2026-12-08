@@ -36,7 +36,7 @@ prompt to replace or remove.
 #| include: false
 # Study settings. With no paths set in adrg.yml the tables below are left empty.
 study <- adrgOS::adrg_config("adrg.yml")
-programs <- paste(c(study$programs$datasets, study$programs$outputs), collapse = "|")
+programs <- paste(c(study$programs$datasets, study$programs$outputs, study$programs$helpers), collapse = "|")
 checks <- adrgOS::adrg_checks(study$paths$define, study$paths$adam, study$paths$sdtm, study$answers)
 ```
 
@@ -282,7 +282,7 @@ adrgOS::adrg_table(
 
 ```{r}
 adrgOS::adrg_table(
-  adrgOS::adrg_conformance_inputs(study$conformance),
+  adrgOS::adrg_conformance_inputs(study$conformance, study$paths$issues),
   widths = c(20, 40, 40)
 )
 ```

@@ -19,11 +19,14 @@
 #' A check whose inputs are missing gives no suggestion. For date imputation
 #' the files can show where imputation flags exist but not whether the rules
 #' are the same across datasets, so that check gives evidence without an
-#' answer.
+#' answer. The same holds for windowing when no analysis window variables are
+#' found, since windows can be applied without them.
 #'
 #' @param define Path to the define.xml of the analysis (ADaM) data.
-#' @param adam Folder that holds the analysis datasets (`adsl.xpt`).
-#' @param sdtm Folder that holds the tabulation datasets (`dm.xpt`).
+#' @param adam Folder that holds the analysis datasets (`adsl`).
+#' @param sdtm Folder that holds the tabulation datasets (`dm`). Datasets are
+#'   read as `.xpt`, `.sas7bdat`, `.rds` or, with the arrow package installed,
+#'   `.parquet`.
 #' @param answers Named list of confirmed answers, keyed by `id`. A confirmed
 #'   answer replaces the suggestion.
 #'
@@ -34,7 +37,7 @@
 #' @export
 adrg_checks <- function(define = NULL, adam = NULL, sdtm = NULL, answers = list()) {
   checks <- check_questions()
-  variables <- if (is.null(define)) NULL else extract_variable_info_from_define(define)
+  variables <- if (is.null(define)) NULL else analysis_variables(define)
   adsl <- read_dataset(adam, "adsl")
   dm <- read_dataset(sdtm, "dm")
 
@@ -115,11 +118,25 @@ read_dataset <- function(dir, name) {
   if (is.null(dir)) {
     return(NULL)
   }
-  file <- list.files(dir, pattern = paste0("^", name, "\\.xpt$"), ignore.case = TRUE, full.names = TRUE)
-  if (!length(file)) {
+  files <- list.files(
+    dir, pattern = paste0("^", name, "\\.(xpt|sas7bdat|rds|parquet)$"), ignore.case = TRUE, full.names = TRUE
+  )
+  if (!length(files)) {
     return(NULL)
   }
-  as.data.frame(haven::read_xpt(file[1]))
+  file <- files[1]
+  type <- tolower(tools::file_ext(file))
+  if (type == "parquet" && !requireNamespace("arrow", quietly = TRUE)) {
+    warning("Reading ", basename(file), " needs the arrow package; the checks that use it are skipped.", call. = FALSE)
+    return(NULL)
+  }
+  data <- switch(type,
+    xpt = haven::read_xpt(file),
+    sas7bdat = haven::read_sas(file),
+    rds = readRDS(file),
+    parquet = arrow::read_parquet(file)
+  )
+  as.data.frame(data)
 }
 
 # Compares two treatment variables subject by subject.
@@ -217,7 +234,7 @@ check_windowing <- function(variables) {
   if (nzchar(found)) {
     list(answer = "Yes", evidence = paste0("Analysis window variables are present in: ", found, "."))
   } else {
-    list(answer = "No", evidence = "No analysis window variables (AWRANGE, AWTARGET, AWTDIFF, AWLO, AWHI, AWU) are present in the analysis datasets.")
+    list(evidence = "No analysis window variables (AWRANGE, AWTARGET, AWTDIFF, AWLO, AWHI, AWU) are present in the analysis datasets. Windowing may still have been applied without them.")
   }
 }
 

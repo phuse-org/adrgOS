@@ -24,6 +24,9 @@ Builds the Study Data Standards and Dictionary Inventory table of the ADRG
 from the define.xml files of the analysis and tabulation data.
 }
 \details{
+One define.xml that describes both the tabulation and the analysis datasets
+can be given as \code{define} alone.
+
 The standard and its version, the Define-XML version and the dictionaries
 (MedDRA, WHODrug) are read from the define.xml files. Controlled terminology
 versions are read when the define.xml lists them, which Define-XML 2.1 does

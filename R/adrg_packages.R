@@ -21,7 +21,7 @@
 #'
 #' @param programs_dir Folder that holds the programs. `NULL` gives an empty
 #'   table.
-#' @param lockfile Path to the renv lockfile.
+#' @param lockfile Path to the lockfile, of renv (JSON) or of uvr (`uvr.lock`).
 #' @param pattern Regular expression that identifies the submitted programs by
 #'   file name.
 #' @param overrides Named list of per-package details; see above.
@@ -34,6 +34,8 @@ adrg_packages <- function(programs_dir = NULL, lockfile = NULL,
                           pattern = "\\.[rR]$", overrides = list()) {
   files <- program_files(programs_dir, pattern)
   packages <- sort_names(unique(unlist(lapply(files, adrg_program_packages))))
+  # base packages are part of R, which the software table of Section 7 covers
+  packages <- setdiff(packages, base_packages())
   locked <- read_lockfile(lockfile)
 
   rows <- lapply(packages, function(pkg) {
@@ -73,10 +75,7 @@ read_lockfile <- function(lockfile) {
   if (is.null(lockfile)) {
     return(list())
   }
-  if (!file.exists(lockfile)) {
-    stop("Lockfile not found: ", lockfile, call. = FALSE)
-  }
-  jsonlite::read_json(lockfile)$Packages
+  read_lock(lockfile)$Packages
 }
 
 base_packages <- function() {

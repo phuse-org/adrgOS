@@ -37,6 +37,20 @@ These tables are generated from the study's files:
 | 7.2 Analysis output programs      | `adrg_output_programs()`   | Programs, input datasets                           | Output numbers and titles              |
 | Appendix I Packages submitted     | `adrg_packages()`          | Packages, versions, dependencies, classification   | Descriptions, packages not in lockfile |
 
+What the study's files can look like:
+
+-   **Programs** in one folder or in subfolders of it. File name patterns in
+    `adrg.yml` say which are dataset programs, output programs and, optionally,
+    shared helpers that the others source.
+-   **Lockfile** of renv (`renv.lock`) or of uvr (`uvr.lock`).
+-   **define.xml** in Define-XML 2.0 or 2.1, as one file for the analysis data
+    and one for the tabulation data, or as one file for both.
+-   **Datasets** (`adsl`, `dm`) as `.xpt`, `.sas7bdat`, `.rds` or, with the arrow
+    package installed, `.parquet`.
+-   **Validation report** as a Pinnacle 21 Excel report or a CSV issue summary.
+    From the Excel report the software and rules configuration are also read
+    into 6.1.
+
 Controlled terminology versions are read from Define-XML 2.1 files; Define-XML
 2.0 does not record them, so give them in `adrg.yml`.
 

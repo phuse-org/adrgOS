@@ -15,7 +15,7 @@ adrg_packages(
 \item{programs_dir}{Folder that holds the programs. \code{NULL} gives an empty
 table.}
 
-\item{lockfile}{Path to the renv lockfile.}
+\item{lockfile}{Path to the lockfile, of renv (JSON) or of uvr (\code{uvr.lock}).}
 
 \item{pattern}{Regular expression that identifies the submitted programs by
 file name.}

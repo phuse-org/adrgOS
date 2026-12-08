@@ -75,13 +75,16 @@ test_that("adrg_status follows generated tables and answers through adrg.yml", {
 
   standards <- row_of(status, "1 Standards", "Generated")
   expect_equal(standards$Status, "To do")
-  expect_match(standards$Detail, "paths.sdtm_define is not set")
-  expect_match(standards$Detail, "SDTM Controlled Terminology", fixed = TRUE)
+  # a separate SDTM define.xml is optional: the empty rows are what is reported
+  expect_no_match(standards$Detail, "sdtm_define")
+  expect_match(standards$Detail, "5 of 9 rows incomplete (SDTM, SDTM Controlled Terminology", fixed = TRUE)
   expect_false(grepl("Other standards", standards$Detail))
 
   datasets <- row_of(status, "2 Datasets", "Generated")
   expect_equal(datasets$Status, "To do")
   expect_match(datasets$Detail, "4 of 5 rows incomplete (ADADAS, ADLBC, ADTTE, ADAE)", fixed = TRUE)
+  expect_match(datasets$Detail, "No section describes: ADSL, ADADAS, ADLBC, ADTTE, ADAE.", fixed = TRUE)
+  expect_match(datasets$Detail, "{#sec-adsl}", fixed = TRUE)
 
   expect_equal(row_of(status, "3 Core", "Generated")$Status, "Done")
   windowing <- row_of(status, "4 Windowing", "Suggested answer")
@@ -97,11 +100,15 @@ test_that("adrg_status follows generated tables and answers through adrg.yml", {
     "answers:", "  windowing: Yes. Windows are defined in the SAP."
   )
   status <- adrg_status(write_study(qmd, yml))
-  expect_equal(row_of(status, "2 Datasets", "Generated")$Status, "Done")
+  # the dataset sections are still missing
+  expect_match(row_of(status, "2 Datasets", "Generated")$Detail, "^No section describes")
   expect_equal(row_of(status, "4 Windowing", "Suggested answer")$Status, "Done")
   standards <- row_of(status, "1 Standards", "Generated")
-  expect_equal(standards$Status, "To do")
-  expect_match(standards$Detail, "^paths.sdtm_define is not set in adrg.yml.$")
+  expect_equal(standards$Status, "To confirm")
+
+  sections <- sprintf("# %s {#sec-%s}", c("ADSL", "ADADAS", "ADLBC", "ADTTE", "ADAE"), c("adsl", "adadas", "adlbc", "adtte", "adae"))
+  status <- adrg_status(write_study(c(qmd, "", sections), yml))
+  expect_equal(row_of(status, "2 Datasets", "Generated")$Status, "Done")
 })
 
 test_that("adrg_status reads included files and prints a summary", {

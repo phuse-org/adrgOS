@@ -9,9 +9,11 @@ adrg_checks(define = NULL, adam = NULL, sdtm = NULL, answers = list())
 \arguments{
 \item{define}{Path to the define.xml of the analysis (ADaM) data.}
 
-\item{adam}{Folder that holds the analysis datasets (\code{adsl.xpt}).}
+\item{adam}{Folder that holds the analysis datasets (\code{adsl}).}
 
-\item{sdtm}{Folder that holds the tabulation datasets (\code{dm.xpt}).}
+\item{sdtm}{Folder that holds the tabulation datasets (\code{dm}). Datasets are
+read as \code{.xpt}, \code{.sas7bdat}, \code{.rds} or, with the arrow package installed,
+\code{.parquet}.}
 
 \item{answers}{Named list of confirmed answers, keyed by \code{id}. A confirmed
 answer replaces the suggestion.}
@@ -43,5 +45,6 @@ The questions checked are:\tabular{lll}{
 A check whose inputs are missing gives no suggestion. For date imputation
 the files can show where imputation flags exist but not whether the rules
 are the same across datasets, so that check gives evidence without an
-answer.
+answer. The same holds for windowing when no analysis window variables are
+found, since windows can be applied without them.
 }

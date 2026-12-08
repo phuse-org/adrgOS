@@ -40,8 +40,10 @@ adrg_program_packages <- function(file) {
 #' completion guideline for R submissions, packages are listed and individual
 #' functions are not.
 #'
-#' The output dataset name is taken from the program name, so `adsl.r` is
-#' reported as creating `adsl.xpt`.
+#' The output dataset is the data file the program writes that has the name of
+#' the program, such as `adsl.parquet` for `adsl.r`. When the program writes no
+#' such file, the name is taken from the program name with the extension
+#' `.xpt`.
 #'
 #' @param programs_dir Folder that holds the programs. `NULL` gives an empty
 #'   table.
@@ -59,7 +61,7 @@ adrg_dataset_programs <- function(programs_dir = NULL, pattern = "^ad.*\\.[rR]$"
 
   data.frame(
     `Program Name` = basename(files),
-    Output = paste0(tolower(tools::file_path_sans_ext(basename(files))), rep(".xpt", length(files))),
+    Output = unname(vapply(files, program_output, character(1))),
     `Macro/Packages Used` = unname(packages),
     check.names = FALSE,
     stringsAsFactors = FALSE
@@ -71,7 +73,9 @@ adrg_dataset_programs <- function(programs_dir = NULL, pattern = "^ad.*\\.[rR]$"
 #' Finds the data files a program reads, such as `adsl.xpt`. The program is
 #' parsed, not run. A file counts as read when its name appears inside a call to
 #' a function whose name suggests reading (for example `read_xpt()` or
-#' `readRDS()`), and not inside one that suggests writing.
+#' `readRDS()`), and not inside one that suggests writing. An analysis dataset
+#' named without an extension, as in `load_adam("adsl")`, is also found when it
+#' is given directly to such a function.
 #'
 #' @param file Path to an R program.
 #'
@@ -100,9 +104,53 @@ adrg_program_inputs <- function(file) {
       !any(grepl("write|save|export", calls, ignore.case = TRUE))
   }, logical(1))
 
-  names <- gsub("^[\"']|[\"']$", "", files$text[is_input])
+  bare <- tokens[
+    tokens$token == "STR_CONST" & grepl("^[\"']ad[a-z0-9]{1,6}[\"']$", tokens$text, ignore.case = TRUE), ,
+    drop = FALSE
+  ]
+  is_bare_input <- vapply(seq_len(nrow(bare)), function(i) {
+    call <- nearest_call(tokens, bare$parent[i])
+    grepl("read|load|import|open", call, ignore.case = TRUE) &&
+      !grepl("write|save|export", call, ignore.case = TRUE)
+  }, logical(1))
+
+  names <- gsub("^[\"']|[\"']$", "", c(files$text[is_input], bare$text[is_bare_input]))
   names <- unique(toupper(tools::file_path_sans_ext(basename(names))))
   c(intersect("ADSL", names), sort(setdiff(names, "ADSL")))
+}
+
+# The data file a program writes: the one named after the program when there is
+# one, and otherwise the program name with the extension .xpt.
+program_output <- function(file) {
+  stem <- tolower(tools::file_path_sans_ext(basename(file)))
+  tokens <- utils::getParseData(parse(file, keep.source = TRUE))
+  files <- tokens[
+    tokens$token == "STR_CONST" &
+      grepl("\\.(xpt|sas7bdat|rds|parquet|json|csv)[\"']$", tokens$text, ignore.case = TRUE), ,
+    drop = FALSE
+  ]
+  written <- vapply(seq_len(nrow(files)), function(i) {
+    any(grepl("write|save|export", enclosing_calls(tokens, files$parent[i]), ignore.case = TRUE))
+  }, logical(1))
+  names <- basename(gsub("^[\"']|[\"']$", "", files$text[written]))
+  own <- names[tolower(tools::file_path_sans_ext(names)) == stem]
+  if (length(own)) own[1] else paste0(stem, ".xpt")
+}
+
+# Name of the function a string is given to directly, or "" when it is not an
+# argument of a call.
+nearest_call <- function(tokens, id) {
+  id <- tokens$parent[match(id, tokens$id)]
+  if (is.na(id) || id == 0) {
+    return("")
+  }
+  children <- tokens[tokens$parent == id, , drop = FALSE]
+  children <- children[order(children$line1, children$col1), , drop = FALSE]
+  if (nrow(children) < 2 || children$token[2] != "'('") {
+    return("")
+  }
+  name <- tokens$text[tokens$parent == children$id[1] & tokens$token == "SYMBOL_FUNCTION_CALL"]
+  if (length(name)) name[length(name)] else ""
 }
 
 # Names of the functions whose calls enclose the expression with the given id.
@@ -215,7 +263,7 @@ program_files <- function(programs_dir, pattern) {
   if (!dir.exists(programs_dir)) {
     stop("Programs folder not found: ", programs_dir, call. = FALSE)
   }
-  files <- list.files(programs_dir, pattern = pattern, full.names = TRUE)
+  files <- list.files(programs_dir, pattern = pattern, full.names = TRUE, recursive = TRUE)
   files[order(tolower(basename(files)))]
 }
 

@@ -4,13 +4,17 @@
 \alias{adrg_datasets}
 \title{Analysis dataset inventory (ADRG Section 5.2)}
 \usage{
-adrg_datasets(define = NULL, datasets = list())
+adrg_datasets(define = NULL, datasets = list(), sections = NULL)
 }
 \arguments{
 \item{define}{Path to the define.xml of the analysis (ADaM) data. \code{NULL}
 gives the rows of the blank template.}
 
 \item{datasets}{Named list of details per dataset; see above.}
+
+\item{sections}{Identifiers of the sections in the document, used to decide
+which datasets to link. \code{NULL} reads them from the document being
+rendered; outside a render every dataset is linked.}
 }
 \value{
 A data frame with the columns of the template table.
@@ -34,5 +38,7 @@ ADSL is marked as baseline or other participant characteristics unless
 
 Each dataset name links to the section that describes it. Give that section
 the identifier \verb{sec-} followed by the dataset name in lower case, for example
-\verb{### ADSL - Subject-Level Analysis Dataset \{#sec-adsl\}}.
+\verb{### ADSL - Subject-Level Analysis Dataset \{#sec-adsl\}}. A dataset whose
+section is not yet in the document is listed without a link, and
+\code{\link[=adrg_status]{adrg_status()}} reports the sections that are missing.
 }

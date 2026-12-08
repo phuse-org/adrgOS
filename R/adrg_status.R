@@ -100,6 +100,8 @@ generators <- function() {
     adrg_standards = list(
       item = "Standards and dictionary inventory", paths = c("define", "sdtm_define"),
       settings = "standards", source = "the define.xml files",
+      # one define.xml can describe both the tabulation and the analysis data
+      optional = "sdtm_define",
       rows = function(data) !grepl("optional", data[[1]]), columns = function(data) "Versions Used"
     ),
     adrg_core_variables = list(
@@ -113,11 +115,12 @@ generators <- function() {
     adrg_datasets = list(
       item = "Analysis dataset inventory", paths = "define", settings = "datasets",
       source = "the ADaM define.xml",
-      incomplete = function(data) rowSums(data[, 3:6, drop = FALSE] != "") == 0 | data$Class == ""
+      incomplete = function(data) rowSums(data[, 3:6, drop = FALSE] != "") == 0 | data$Class == "",
+      needs_sections = TRUE
     ),
     adrg_conformance_inputs = list(
       item = "Conformance inputs table", paths = character(), settings = "conformance",
-      source = NULL, columns = all_columns
+      source = "the validation report", columns = all_columns
     ),
     adrg_issues = list(
       item = "Issues summary table", paths = "issues", settings = "issues",
@@ -125,7 +128,7 @@ generators <- function() {
     ),
     adrg_environment = list(
       item = "Software table", paths = "lockfile", settings = "environment",
-      source = "the renv lockfile", columns = function(data) "Value"
+      source = "the lockfile", columns = function(data) "Value"
     ),
     adrg_dataset_programs = list(
       item = "Analysis dataset programs table", paths = "programs",
@@ -137,7 +140,7 @@ generators <- function() {
     ),
     adrg_packages = list(
       item = "Packages table", paths = c("programs", "lockfile"), settings = "packages",
-      source = "the analysis programs and the renv lockfile",
+      source = "the analysis programs, the lockfile",
       columns = function(data) grep("depend", names(data), ignore.case = TRUE, value = TRUE, invert = TRUE)
     )
   )
@@ -254,6 +257,8 @@ generated_status <- function(name, call, env, study) {
   if (length(entry$paths) && length(missing) == length(entry$paths)) {
     return(row("To do", sprintf("Set %s in adrg.yml.", unset)))
   }
+  missing <- setdiff(missing, entry$optional)
+  unset <- paste0("paths.", missing, collapse = " and ")
   data <- tryCatch(eval(call, env), error = function(e) e)
   if (inherits(data, "error")) {
     return(row("To do", paste("Could not be generated:", conditionMessage(data))))
@@ -276,6 +281,16 @@ generated_status <- function(name, call, env, study) {
       )
     }
   )
+  if (isTRUE(entry$needs_sections)) {
+    described <- sub("^\\[?([A-Za-z0-9]+).*", "\\1", data[[1]])
+    absent <- described[nzchar(described) & !paste0("sec-", tolower(described)) %in% env$sections]
+    if (length(absent)) {
+      problems <- c(problems, sprintf(
+        "No section describes: %s. Add a heading for each, with an identifier such as {#sec-%s}.",
+        paste(absent, collapse = ", "), tolower(absent[1])
+      ))
+    }
+  }
   problems <- gsub("\\[([^]]*)\\]\\([^)]*\\)[^,)]*", "\\1", problems)
   if (length(problems)) {
     return(row("To do", paste(problems, collapse = " ")))
@@ -350,8 +365,10 @@ text_status <- function(text) {
 status_of <- function(lines, study) {
   env <- new.env(parent = environment(adrg_status))
   env$study <- study
-  env$programs <- paste(c(study$programs$datasets, study$programs$outputs), collapse = "|")
+  env$programs <- paste(c(study$programs$datasets, study$programs$outputs, study$programs$helpers), collapse = "|")
   env$checks <- adrg_checks(study$paths$define, study$paths$adam, study$paths$sdtm, study$answers)
+
+  env$sections <- section_ids(lines)
 
   rows <- list()
   for (section in qmd_sections(lines)) {

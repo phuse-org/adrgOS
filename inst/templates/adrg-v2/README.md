@@ -8,11 +8,31 @@ The template is language-agnostic, like the Word file. Guidance for R submission
 is in the *Completion Guideline for Open-Source (R) ADRG Submission v2*, and a
 worked example is in `dev/pilot3/adrg-v2.qmd`.
 
+## Starting an ADRG for a study
+
+``` r
+adrgOS::use_adrg_template("path/to/study/adrg")
+```
+
+This copies `adrg.qmd`, `adrg.yml` and `reference.docx` into the study folder.
+
+1.  Edit `adrg.yml`: set the paths to the study's programs folder and renv
+    lockfile, and give a description for each package.
+2.  Write the narrative in `adrg.qmd`, in place of the prompts.
+3.  Render with `quarto render adrg.qmd`.
+
+Section 7.1 (Analysis Dataset Programs) and Appendix I (Macros, Functions or
+Packages Submitted) are generated from the programs and the lockfile by
+`adrg_dataset_programs()` and `adrg_packages()`. With no paths set in
+`adrg.yml`, the document renders as the blank template. The other tables are
+still filled in by hand.
+
 ## Files
 
 | File                         | Purpose                                                                      |
 |------------------------------|------------------------------------------------------------------------------|
-| `adrg.qmd`                   | The blank ADRG template                                                      |
+| `adrg.qmd`                   | The ADRG template                                                            |
+| `adrg.yml`                   | Study settings read by the template                                          |
 | `reference.docx`             | Word styles, header and footer taken from the PHUSE Word template            |
 | `completion-guideline-r.qmd` | The Completion Guideline for Open-Source (R) ADRG Submission v2, as Quarto   |
 | `reference-guideline.docx`   | Word styles, header and footer taken from the Completion Guideline Word file |
@@ -29,8 +49,10 @@ quarto render adrg.qmd --to typst   # PDF
 quarto render adrg.qmd --to html    # preview
 ```
 
-PDF output uses Typst, which is bundled with Quarto, so no LaTeX installation is
-needed. The same commands apply to `completion-guideline-r.qmd`.
+Rendering `adrg.qmd` needs R with the adrgOS package installed, because the
+template runs R code to build its tables. PDF output uses Typst, which is
+bundled with Quarto, so no LaTeX installation is needed. The same commands
+apply to `completion-guideline-r.qmd`, which needs no R.
 
 ## How the template was read
 

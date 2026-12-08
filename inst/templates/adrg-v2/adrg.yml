@@ -1,0 +1,28 @@
+# Study settings for the ADRG template.
+#
+# With no paths set, adrg.qmd renders as the blank ADRG template.
+# Set the paths to fill Section 7.1 and Appendix I from the study's programs
+# and renv lockfile. Paths are relative to this file.
+
+paths:
+  programs:        # folder that holds the analysis programs
+  lockfile:        # renv lockfile, e.g. renv.lock
+
+# File name patterns that identify the two kinds of program.
+programs:
+  datasets: '^ad.*\.[rR]$'
+  outputs: '^tlf.*\.[rR]$'
+
+# Details per package for Appendix I. Give a description for every package.
+# For a package that is not in the lockfile, also give its version and
+# dependencies. Set a classification to override the default.
+#
+# packages:
+#   admiral:
+#     description: "Derivation of ADaM datasets following CDISC ADaM concepts."
+#   mycompanyutils:
+#     version: "1.2.0"
+#     description: "Sponsor-developed utility functions."
+#     dependencies: [dplyr, rlang]
+#     classification: "Proprietary"
+packages:

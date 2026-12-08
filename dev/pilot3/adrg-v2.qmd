@@ -4,6 +4,8 @@ subtitle: "R Consortium  \nStudy CDISCPILOT01 (R Submission Pilot 3)  \nADRG Tem
 toc: true
 toc-depth: 3
 number-sections: true
+execute:
+  echo: false
 format:
   docx:
     reference-doc: ../../inst/templates/adrg-v2/reference.docx
@@ -32,6 +34,13 @@ verified from the materials in this repository and need input from the working g
 The Legacy Data Conversion Plan and Report Appendix is omitted because no legacy
 conversion applies to this submission.
 -->
+
+```{r}
+#| include: false
+# Study settings. Section 7.1 and Appendix I are generated from the paths in adrg.yml.
+study <- adrgOS::adrg_config("adrg.yml")
+programs <- paste(c(study$programs$datasets, study$programs$outputs), collapse = "|")
+```
 
 # Introduction
 
@@ -312,15 +321,12 @@ All programs for analysis datasets and primary and secondary efficacy results ar
 
 ## Analysis Dataset Programs
 
-| **Program Name** | **Output** | **Macro/Packages Used** |
-|---|---|---|
-| adsl.r   | adsl.xpt   | admiral, dplyr, haven, janitor, metacore, metatools, pilot3utils, tidyr, xportr |
-| adae.r   | adae.xpt   | admiral, dplyr, haven, lubridate, metacore, metatools, stringr, tidyr, xportr |
-| adadas.r | adadas.xpt | admiral, dplyr, haven, metacore, metatools, pilot3utils, stringr, tibble, tidyr, xportr |
-| adlbc.r  | adlbc.xpt  | admiral, dplyr, haven, metacore, metatools, stringr, tidyr, xportr |
-| adtte.r  | adtte.xpt  | admiral, dplyr, haven, metacore, metatools, pilot3utils, tidyr, xportr |
-
-: {tbl-colwidths="[18,18,64]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_dataset_programs(study$paths$programs, study$programs$datasets),
+  widths = c(18, 18, 64)
+)
+```
 
 ## Analysis Output Programs
 
@@ -337,34 +343,14 @@ All programs for analysis datasets and primary and secondary efficacy results ar
 
 Below are the packages referenced in the analysis programs included in the submission. As the language noted in Section 7 is R, packages are listed and individual functions are not. Any additional information needed for the setup or implementation of analysis programs is described after the table.
 
-The table lists the 22 packages that the nine submitted programs attach with `library()` or call with `package::function`. Versions are those recorded in the submitted renv lockfile. Dependencies are the direct package dependencies (Imports and Depends), excluding base R packages.
+The table lists the 22 packages that the nine submitted programs attach with `library()` or call with `package::function`. Versions are those recorded in the submitted renv lockfile. Dependencies are the direct package dependencies recorded in the lockfile, excluding base R packages.
 
-| **Macro/Function/ Package Name** | **Version** | **Description/Purpose** | **Dependencies** | **Proprietary/ Open-Source** |
-|---|---|---|---|---|
-| admiral | 0.10.1 | Derivation of ADaM datasets following CDISC ADaM concepts. | admiraldev, dplyr, hms, lifecycle, lubridate, magrittr, purrr, rlang, stringr, tidyr, tidyselect | Open-Source |
-| cowplot | 1.1.1 | Arrangement and annotation of the Kaplan-Meier figure. | ggplot2, gtable, rlang, scales | Open-Source |
-| dplyr | 1.1.0 | Data manipulation in analysis dataset and output programs. | cli, generics, glue, lifecycle, magrittr, pillar, R6, rlang, tibble, tidyselect, vctrs | Open-Source |
-| emmeans | 1.8.5 | Estimated marginal means and contrasts for the ANCOVA analysis. | estimability, mvtnorm, numDeriv | Open-Source |
-| ggplot2 | 3.4.1 | Graphics for the Kaplan-Meier figure. | cli, glue, gtable, isoband, lifecycle, MASS, mgcv, rlang, scales, tibble, vctrs, withr | Open-Source |
-| haven | 2.5.2 | Import of SDTM and ADaM datasets in XPT format. | cli, forcats, hms, lifecycle, readr, rlang, tibble, tidyselect, vctrs | Open-Source |
-| huxtable | 5.5.2 | Table construction for the primary endpoint table. | assertthat, commonmark, fansi, generics, glue, htmltools, memoise, R6, rlang, stringi, stringr, tidyselect, xml2 | Open-Source |
-| janitor | 2.2.0 | Data cleaning utilities used in the ADSL program. | dplyr, hms, lifecycle, lubridate, magrittr, purrr, rlang, snakecase, stringi, stringr, tidyr, tidyselect | Open-Source |
-| knitr | 1.42 | Sets document chunk options in the efficacy table and Kaplan-Meier figure programs. | evaluate, highr, xfun, yaml | Open-Source |
-| lubridate | 1.9.2 | Date and date-time handling in the ADAE program. | generics, timechange | Open-Source |
-| metacore | 0.1.2 | Container for the ADaM specification metadata read from `adam-pilot-3.xlsx`. | dplyr, magrittr, purrr, R6, readxl, rlang, stringr, tibble, tidyr, tidyselect, xml2 | Open-Source |
-| metatools | 0.1.5 | Use of metacore metadata to build and check analysis dataset variables. | dplyr, magrittr, metacore, purrr, rlang, stringr, tibble, tidyr | Open-Source |
-| pharmaRTF | 0.1.4 | RTF output of the primary endpoint table with titles and footnotes. | assertthat, huxtable, purrr, stringr | Open-Source |
-| pilot3utils | 0.0.2 | Utility functions developed for Pilot 3: formatting of ADaM variables and analysis results, and summary of the mixed model analysis. | dplyr, emmeans, glue, stringr, tibble, tidyr | Proprietary |
-| r2rtf | 1.0.1 | RTF output of the efficacy table. | None | Open-Source |
-| rtables | 0.6.0 | Table layout and tabulation for the demographic table. | formatters, htmltools, magrittr | Open-Source |
-| stringr | 1.5.0 | Character string manipulation. | cli, glue, lifecycle, magrittr, rlang, stringi, vctrs | Open-Source |
-| tibble | 3.2.0 | Data frame construction in the ADADAS program. | fansi, lifecycle, magrittr, pillar, pkgconfig, rlang, vctrs | Open-Source |
-| tidyr | 1.3.0 | Data reshaping in analysis dataset and output programs. | cli, dplyr, glue, lifecycle, magrittr, purrr, rlang, stringr, tibble, tidyselect, vctrs | Open-Source |
-| Tplyr | 1.1.0 | Summary tabulation for the primary endpoint table. | assertthat, dplyr, forcats, lifecycle, magrittr, purrr, rlang, stringr, tibble, tidyr, tidyselect | Open-Source |
-| visR | 0.3.1 | Survival estimation and Kaplan-Meier plotting. | broom, cowplot, dplyr, ggplot2, gridExtra, gtable, kableExtra, rlang, survival, tidyr | Open-Source |
-| xportr | 0.2.0 | Application of metadata to analysis datasets and export in XPT format. | cli, dplyr, glue, haven, janitor, magrittr, purrr, readr, rlang, stringr, tidyselect, tm | Open-Source |
-
-: {tbl-colwidths="[17,10,28,29,16]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_packages(study$paths$programs, study$paths$lockfile, programs, study$packages),
+  widths = c(20, 11, 26, 27, 16)
+)
+```
 
 `pilot3utils` is classified as Proprietary because it is sponsor-developed, which follows the Completion Guideline. **To confirm:** its source code is published under GPL (>= 3) in the [RConsortium/submissions-pilot3-utilities](https://github.com/RConsortium/submissions-pilot3-utilities) repository, and no validation documentation is referenced in the submission materials.
 

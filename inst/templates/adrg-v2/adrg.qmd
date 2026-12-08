@@ -4,6 +4,8 @@ subtitle: "\\<Sponsor Name\\>  \nStudy \\<Protocol Number\\>  \nADRG Template Ve
 toc: true
 toc-depth: 3
 number-sections: true
+execute:
+  echo: false
 format:
   docx:
     reference-doc: reference.docx
@@ -29,6 +31,13 @@ Headings, prompts, questions and tables match the Word template. Deviations are
 listed in README.md in this folder. Text in parentheses or angle brackets is a
 prompt to replace or remove.
 -->
+
+```{r}
+#| include: false
+# Study settings. With no paths set in adrg.yml the tables below are left empty.
+study <- adrgOS::adrg_config("adrg.yml")
+programs <- paste(c(study$programs$datasets, study$programs$outputs), collapse = "|")
+```
 
 # Introduction
 
@@ -309,11 +318,12 @@ All programs for analysis datasets and primary and secondary efficacy results ar
 
 (In general, SAS programs use Macro and R programs use Packages. Use either of them accordingly.)
 
-| **Program Name** | **Output** | **Macro/Packages Used** |
-|------------------|------------|-------------------------|
-|                  |            |                         |
-
-: {tbl-colwidths="[30,25,45]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_dataset_programs(study$paths$programs, study$programs$datasets),
+  widths = c(30, 25, 45)
+)
+```
 
 ## Analysis Output Programs
 
@@ -327,12 +337,13 @@ All programs for analysis datasets and primary and secondary efficacy results ar
 
 Below are the macros, functions and/or packages referenced in the analysis programs included in the submission. The language noted in section 7 above will determine whether macros, functions or packages are listed in the table. Any additional information needed for the setup or implementation of analysis programs is described below.
 
-| **Macro/Function/Package Name** | **Version (if applicable)** | **Description/Purpose** | **Dependencies** | **Proprietary/Open-Source** |
-|---------------------------------|-----------------------------|-------------------------|------------------|-----------------------------|
-|                                 |                             |                         |                  |                             |
-|                                 |                             |                         |                  |                             |
-
-: {tbl-colwidths="[26,14,26,16,18]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_packages(study$paths$programs, study$paths$lockfile, programs, study$packages),
+  widths = c(26, 14, 26, 16, 18),
+  empty_rows = 2
+)
+```
 
 (insert text here or remove this section)
 

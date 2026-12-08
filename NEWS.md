@@ -1,3 +1,16 @@
-# adrgOS (development version)
+# adrgOS 0.0.0.9000
 
+* Added a Quarto version of the PHUSE ADRG template v2.0, copied into a study
+  with `use_adrg_template()` and configured through `adrg.yml`, read by
+  `adrg_config()`.
+* Added functions that generate ADRG tables from the study's files:
+  `adrg_standards()`, `adrg_core_variables()`, `adrg_data_dependencies()`,
+  `adrg_datasets()`, `adrg_conformance_inputs()`, `adrg_issues()`,
+  `adrg_environment()`, `adrg_dataset_programs()`, `adrg_output_programs()` and
+  `adrg_packages()`, printed with `adrg_table()`.
+* Added `adrg_checks()` and `adrg_answer()`, which suggest answers to six
+  yes/no questions of the ADRG from the study's data and metadata.
+* Added `adrg_status()` and a draft mode (`adrg_draft_report()`), which report
+  what is generated, to confirm and still to do in an ADRG.
+* Added the vignette "Writing an ADRG from the Quarto template".
 * Initial R package.

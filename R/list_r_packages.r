@@ -44,6 +44,7 @@
 #' \code{\link[utils]{sessionInfo}}, \code{\link[utils]{packageDescription}},
 #' \code{\link[renv]{lockfile_read}}
 #'
+#' @importFrom utils sessionInfo packageDescription
 #' @export
 list_r_packages <- function(use_renv = FALSE, lockfile_loc = NULL) {
 

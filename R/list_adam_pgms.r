@@ -30,7 +30,7 @@
 #'        }
 #'   }
 #' @importFrom NCmisc list.functions.in.file
-#' @importFrom dplyr select mutate bind_rows group_by summarise ungroup
+#' @importFrom dplyr select mutate bind_rows group_by summarise ungroup %>%
 #' @importFrom stringr str_detect
 #' @importFrom tidyr nest
 #' @importFrom purrr pmap

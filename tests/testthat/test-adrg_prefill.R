@@ -46,6 +46,6 @@ test_that("adrg_prefill writes a Word document filled from the study's files", {
 
   # with no study files at all, the blank template is written
   blank <- file.path(dirname(output), "blank.html")
-  expect_message(adrg_prefill(blank), "0 of 10 tables filled")
+  expect_message(adrg_prefill(blank), "0 of 11 tables filled")
   expect_true(file.exists(blank))
 })

@@ -84,7 +84,7 @@ adrg_prefill(
   adam = "datasets/adam", sdtm = "datasets/sdtm", issues = "p21-report.xlsx"
 )
 #> Prefilled ADRG written to adrg.docx
-#>   10 of 10 tables filled from the study's files (3 complete)
+#>   10 of 11 tables filled from the study's files (3 complete)
 #>   4 of 6 checked questions have a suggested answer
 #>   The other sections keep the template prompts, to complete in the document.
 ```
@@ -242,8 +242,10 @@ open <- status[status$Type != "Hand-written" & grepl("^(3\\.2|3\\.5|5\\.2)", sta
 knitr::kable(open, row.names = FALSE)
 ```
 
-The comments in `adrg.yml` describe every entry: `standards`, `datasets`,
-`answers`, `conformance`, `issues`, `environment`, `outputs` and `packages`.
+The comments in `adrg.yml` describe every entry: `estimands`, `standards`,
+`datasets`, `answers`, `conformance`, `issues`, `environment`, `outputs` and
+`packages`. The estimands come from the statistical analysis plan: no file of
+the submission records them, so they are entered here.
 
 ## Step 5: write the narrative
 

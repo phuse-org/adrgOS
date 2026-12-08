@@ -17,5 +17,7 @@
   2.1 standards, programs in subfolders, and Pinnacle 21 Excel reports.
 * Added `adrg_prefill()`, which writes a prefilled ADRG as a Word document in
   one call, to be completed in Word.
+* Added `adrg_estimands()`, which builds the Section 3.1 table from the
+  `estimands:` entry of `adrg.yml`.
 * Added the vignette "Writing an ADRG from the Quarto template".
 * Initial R package.

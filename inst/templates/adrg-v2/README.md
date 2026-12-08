@@ -27,6 +27,7 @@ These tables are generated from the study's files:
 | Table                             | Function                   | From the files                                     | From `adrg.yml`                        |
 |-----------------------------------|----------------------------|----------------------------------------------------|----------------------------------------|
 | 1.3 Standards and dictionaries    | `adrg_standards()`         | Standards, Define-XML version, dictionaries        | Anything the define.xml does not list  |
+| 3.1 Estimands and estimators      | `adrg_estimands()`         |                                                    | The estimands, from the SAP            |
 | 3.2 Core variables                | `adrg_core_variables()`    | ADSL variables found in most datasets, with labels |                                        |
 | 4.2 Data dependencies             | `adrg_data_dependencies()` | Analysis datasets each program reads               |                                        |
 | 5.2 Analysis datasets             | `adrg_datasets()`          | Datasets, labels, classes                          | Efficacy/safety, baseline, primary     |
@@ -83,7 +84,7 @@ files, answers suggested by the checks, and text written by hand.
 
 ``` r
 adrgOS::adrg_status("adrg.qmd")
-#> ADRG completion: 48 done, 10 to confirm, 0 to do
+#> ADRG completion: 42 done, 10 to confirm, 0 to do
 ```
 
 | Status     | Generated table                         | Suggested answer                    | Hand-written text                  |

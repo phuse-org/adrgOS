@@ -165,3 +165,41 @@ test_that("a Pinnacle 21 Excel report is read below its title rows", {
   # a CSV issue summary has no summary sheet
   expect_equal(adrg_conformance_inputs(report = fixture("renv.lock"))[[2]], c("", ""))
 })
+
+test_that("adrg_estimands builds the Section 3.1 table from settings", {
+  blank <- adrg_estimands()
+  expect_named(blank, c("Estimand/ Estimator ID", "Descriptor", "Description"))
+  expect_equal(nrow(blank), 0)
+  expect_equal(nrow(adrg_estimands(NULL)), 0)
+
+  listed <- adrg_estimands(list(
+    list(id = "E1", descriptor = "OS, primary", description = c("Population: ITT", "Variable: death")),
+    list(id = "E2", descriptor = "PFS")
+  ))
+  expect_equal(listed[[1]], c("E1", "E2"))
+  expect_equal(listed$Descriptor, c("OS, primary", "PFS"))
+  # several lines become paragraphs of one cell
+  expect_equal(listed$Description, c("Population: ITT\n\nVariable: death", ""))
+  expect_match(as.character(adrg_table(listed)), "| Variable: death", fixed = TRUE)
+
+  named <- adrg_estimands(list(E1 = list(descriptor = "OS"), E9 = list(id = "E1a", descriptor = "RMST")))
+  expect_equal(named[[1]], c("E1", "E1a"))
+})
+
+test_that("adrg_status asks for the estimands until they are listed", {
+  dir <- withr::local_tempdir()
+  qmd <- file.path(dir, "adrg.qmd")
+  writeLines(c("# Estimands", "", "```{r}", "adrgOS::adrg_table(adrgOS::adrg_estimands(study$estimands))", "```"), qmd)
+  writeLines("estimands:", file.path(dir, "adrg.yml"))
+  status <- adrg_status(qmd)
+  expect_equal(status$Status, "To do")
+  expect_match(status$Detail, "List the estimands under `estimands:`", fixed = TRUE)
+
+  writeLines(c("estimands:", "  - id: E1", "    descriptor: OS", "  - id: E2", "    descriptor: PFS", "    description: Hazard ratio"), file.path(dir, "adrg.yml"))
+  status <- adrg_status(qmd)
+  expect_equal(status$Status, "To do")
+  expect_match(status$Detail, "1 of 2 rows incomplete (E1)", fixed = TRUE)
+
+  writeLines(c("estimands:", "  - id: E1", "    descriptor: OS", "    description: Hazard ratio"), file.path(dir, "adrg.yml"))
+  expect_equal(adrg_status(qmd)$Status, "Done")
+})

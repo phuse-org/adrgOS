@@ -104,6 +104,11 @@ generators <- function() {
       optional = "sdtm_define",
       rows = function(data) !grepl("optional", data[[1]]), columns = function(data) "Versions Used"
     ),
+    adrg_estimands = list(
+      item = "Estimands and estimators table", paths = character(), settings = "estimands",
+      source = NULL, columns = all_columns,
+      none = "List the estimands under `estimands:` in adrg.yml, or replace the table with text if none are defined."
+    ),
     adrg_core_variables = list(
       item = "Core variables table", paths = "define", source = "the ADaM define.xml",
       columns = all_columns
@@ -264,6 +269,9 @@ generated_status <- function(name, call, env, study) {
     return(row("To do", paste("Could not be generated:", conditionMessage(data))))
   }
 
+  if (!is.null(entry$none) && nrow(data) == 0) {
+    return(row("To do", entry$none))
+  }
   incomplete <- if (!is.null(entry$incomplete)) {
     entry$incomplete(data)
   } else {
@@ -332,7 +340,8 @@ answer_status <- function(call, env) {
 # Prompts of the blank template that are still in a section's text.
 text_status <- function(text) {
   text <- text[nzchar(trimws(text)) & !grepl("^:\\s*\\{", text)]
-  if (!length(text)) {
+  # a section that holds only code has no text of its own
+  if (!any(text != "```")) {
     return(NULL)
   }
   prompt <- paste0(

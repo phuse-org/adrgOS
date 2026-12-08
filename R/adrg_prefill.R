@@ -96,7 +96,8 @@ adrg_prefill <- function(output = "adrg.docx", programs = NULL, lockfile = NULL,
   # a table is empty when its files are not given; the conformance inputs
   # table has no file of its own and is empty when both of its rows are
   empty <- startsWith(generated$Detail, "Set paths") |
-    (generated$Item == "Conformance inputs table" & startsWith(generated$Detail, "2 of 2 rows"))
+    (generated$Item == "Conformance inputs table" & startsWith(generated$Detail, "2 of 2 rows")) |
+    (generated$Item == "Estimands and estimators table" & startsWith(generated$Detail, "List the estimands"))
   message(sprintf(
     "Prefilled ADRG written to %s\n  %d of %d tables filled from the study's files (%d complete)\n  %d of %d checked questions have a suggested answer\n  The other sections keep the template prompts, to complete in the document.",
     output,

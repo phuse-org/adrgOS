@@ -70,6 +70,14 @@ conformance:
 #   AD1012.ADSL: "This is a sponsor extension to the ADaM model."
 issues:
 
+# Estimands and estimators for Section 3.1, from the statistical analysis plan.
+#
+# estimands:
+#   - id: "E1"
+#     descriptor: "Overall survival, primary"
+#     description: "Hazard ratio for death from any cause in all randomised subjects."
+estimands:
+
 # Software details for the table in Section 7 that are not in the lockfile.
 # The R version and the package management tool are read from the lockfile.
 #

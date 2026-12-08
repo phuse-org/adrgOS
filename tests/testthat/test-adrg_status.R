@@ -20,7 +20,7 @@ test_that("adrg_status reports the blank template as to do", {
 
   # every generated table and checked question waits for the study's files
   expect_equal(unique(status$Status[status$Type != "Hand-written"]), "To do")
-  expect_equal(sum(status$Type == "Generated"), 10)
+  expect_equal(sum(status$Type == "Generated"), 11)
   expect_equal(sum(status$Type == "Suggested answer"), 6)
 
   standards <- row_of(status, "1.3 Study Data Standards", "Generated")

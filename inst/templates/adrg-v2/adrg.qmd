@@ -100,11 +100,12 @@ Protocol Versions:
 
 ## Estimands and Estimators
 
-| **Estimand/ Estimator ID** | **Descriptor** | **Description** |
-|----------------------------|----------------|-----------------|
-|                            |                |                 |
-
-: {tbl-colwidths="[25,25,50]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_estimands(study$estimands),
+  widths = c(25, 25, 50)
+)
+```
 
 ## Core Variables
 

@@ -1,4 +1,7 @@
-#' List ADaM Programs, Packages, and Functions
+#' List ADaM Programs, Packages, and Functions (deprecated)
+#'
+#' Deprecated: use [adrg_dataset_programs()], which builds the table of
+#' Section 7.1 of the ADRG template, and [adrg_program_packages()].
 #'
 #' This function reads R ADaM programs to list all programs used and the packages/functions
 #' within each. It offers two output formats controlled by the \code{adrg} flag: a nested
@@ -78,6 +81,7 @@
 #' print(one_adam_list)
 #' }
 list_adam_pgms <- function(target_dir = ".", all_one_file = 'YN', adrg = 'Y') {
+  .Deprecated("adrg_dataset_programs", package = "adrgOS")
 
   # ======================================================================
   # 0. Input and Argument Validation

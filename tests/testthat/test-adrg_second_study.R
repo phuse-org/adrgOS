@@ -203,3 +203,14 @@ test_that("adrg_status asks for the estimands until they are listed", {
   writeLines(c("estimands:", "  - id: E1", "    descriptor: OS", "    description: Hazard ratio"), file.path(dir, "adrg.yml"))
   expect_equal(adrg_status(qmd)$Status, "Done")
 })
+
+test_that("the functions the template replaced are deprecated", {
+  expect_warning(try(list_r_packages(), silent = TRUE), "adrg_packages", class = "deprecatedWarning")
+  dir <- withr::local_tempdir()
+  writeLines("adsl <- dplyr::mutate(dm, AGE = 1)", file.path(dir, "adsl.R"))
+  expect_warning(
+    try(utils::capture.output(list_adam_pgms(dir)), silent = TRUE),
+    "adrg_dataset_programs",
+    class = "deprecatedWarning"
+  )
+})

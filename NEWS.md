@@ -23,5 +23,7 @@
   `adrg_dataset_sections()` (one section per dataset under 5.2), which write
   what the define.xml, the TS dataset and the programs record.
 * `adrg_packages()` fills the description of a package with its title.
+* Deprecated `list_adam_pgms()` and `list_r_packages()` in favour of
+  `adrg_dataset_programs()` and `adrg_packages()`.
 * Added the vignette "Writing an ADRG from the Quarto template".
 * Initial R package.

@@ -1,8 +1,8 @@
 # Study settings for the ADRG template.
 #
 # With no paths set, adrg.qmd renders as the blank ADRG template.
-# Set the paths to fill Section 7.1 and Appendix I from the study's programs
-# and renv lockfile. Paths are relative to this file.
+# Set the paths to fill the tables in Section 7 and Appendix I from the study's
+# programs and renv lockfile. Paths are relative to this file.
 
 paths:
   programs:        # folder that holds the analysis programs
@@ -12,6 +12,23 @@ paths:
 programs:
   datasets: '^ad.*\.[rR]$'
   outputs: '^tlf.*\.[rR]$'
+
+# Software details for the table in Section 7 that are not in the lockfile.
+# The R version and the package management tool are read from the lockfile.
+#
+# environment:
+#   os: "Red Hat Enterprise Linux 8, x86_64"
+#   software: ["RStudio 2024.04.2"]
+environment:
+
+# Output number and title of each analysis output program, for Section 7.2.
+# The input datasets are read from the programs.
+#
+# outputs:
+#   tlf-demographic.r:
+#     number: "Table 14-2.01"
+#     title: "Summary of Demographic and Baseline Characteristics"
+outputs:
 
 # Details per package for Appendix I. Give a description for every package.
 # For a package that is not in the lockfile, also give its version and

@@ -10,8 +10,8 @@ adrg_config(path = "adrg.yml")
 \item{path}{Path to the settings file.}
 }
 \value{
-A list with the elements \code{paths}, \code{programs} and \code{packages}, plus any
-other entries in the file. \code{paths$programs} and \code{paths$lockfile} are \code{NULL}
+A list with the elements \code{paths}, \code{programs}, \code{packages},
+\code{environment} and \code{outputs}, plus any other entries in the file. \code{paths$programs} and \code{paths$lockfile} are \code{NULL}
 when they are not set.
 }
 \description{

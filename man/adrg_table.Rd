@@ -4,7 +4,7 @@
 \alias{adrg_table}
 \title{Print a data frame as an ADRG template table}
 \usage{
-adrg_table(data, widths = NULL, empty_rows = 1)
+adrg_table(data, widths = NULL, empty_rows = 1, header = TRUE)
 }
 \arguments{
 \item{data}{A data frame whose column names are the table headers.}
@@ -13,6 +13,10 @@ adrg_table(data, widths = NULL, empty_rows = 1)
 widths to the output format.}
 
 \item{empty_rows}{Number of blank rows to print when \code{data} has no rows.}
+
+\item{header}{Whether to print the column names as a header row. With
+\code{FALSE} the header row is left empty and the first column is shown in bold,
+as in the software table of Section 7.}
 }
 \value{
 A character string of class \code{knit_asis}, which knitr writes into the

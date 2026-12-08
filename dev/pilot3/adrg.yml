@@ -8,6 +8,24 @@ programs:
   datasets: '^ad.*\.[rR]$'
   outputs: '^tlf.*\.[rR]$'
 
+environment:
+  os: "Linux. **To confirm:** the distribution and architecture are not recorded in the submission materials."
+  software: ["**To confirm:** the IDE used for the analysis is not recorded."]
+
+outputs:
+  tlf-demographic.r:
+    number: "Table 14-2.01"
+    title: "Summary of Demographic and Baseline Characteristics"
+  tlf-primary.r:
+    number: "Table 14-3.01"
+    title: "Primary Endpoint Analysis: ADAS Cog (11) - Change from Baseline to Week 24 - LOCF"
+  tlf-efficacy.r:
+    number: "Table 14-3.02"
+    title: "ANCOVA of Change from Baseline at Week 20"
+  tlf-kmplot.r:
+    number: "Figure 14-1"
+    title: "KM plot for Time to First Dermatologic Event: Safety population"
+
 packages:
   admiral:
     description: "Derivation of ADaM datasets following CDISC ADaM concepts."

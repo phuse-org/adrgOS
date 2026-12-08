@@ -304,15 +304,13 @@ Provide any additional compliance evaluation information:
 
 All programs for analysis datasets and primary and secondary efficacy results are submitted **using following software and configuration.**
 
-|                                          |     |
-|------------------------------------------|-----|
-| **Language**                             |     |
-| **Operating System / Platform**          |     |
-| **Software**                             |     |
-| **Initial Date (Time = 0) for Software** |     |
-| **Management Tool (if applicable)**      |     |
-
-: {tbl-colwidths="[45,55]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_environment(study$paths$lockfile, study$environment),
+  widths = c(45, 55),
+  header = FALSE
+)
+```
 
 ## Analysis Dataset Programs
 
@@ -327,11 +325,12 @@ adrgOS::adrg_table(
 
 ## Analysis Output Programs
 
-| **Program Name** | **Output Number** | **Title** | **Input Dataset** |
-|------------------|-------------------|-----------|-------------------|
-|                  |                   |           |                   |
-
-: {tbl-colwidths="[25,20,35,20]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_output_programs(study$paths$programs, study$programs$outputs, study$outputs),
+  widths = c(25, 20, 35, 20)
+)
+```
 
 # Appendix I: Macros, Functions or Packages Submitted {.unnumbered}
 

@@ -9,8 +9,8 @@
 #'
 #' @param path Path to the settings file.
 #'
-#' @return A list with the elements `paths`, `programs` and `packages`, plus any
-#'   other entries in the file. `paths$programs` and `paths$lockfile` are `NULL`
+#' @return A list with the elements `paths`, `programs`, `packages`,
+#'   `environment` and `outputs`, plus any other entries in the file. `paths$programs` and `paths$lockfile` are `NULL`
 #'   when they are not set.
 #' @export
 adrg_config <- function(path = "adrg.yml") {
@@ -31,6 +31,8 @@ adrg_config <- function(path = "adrg.yml") {
     config$programs %||% list()
   )
   config$packages <- config$packages %||% list()
+  config$environment <- config$environment %||% list()
+  config$outputs <- config$outputs %||% list()
   config
 }
 
@@ -45,13 +47,16 @@ adrg_config <- function(path = "adrg.yml") {
 #' @param widths Relative column widths, as percentages. `NULL` leaves the
 #'   widths to the output format.
 #' @param empty_rows Number of blank rows to print when `data` has no rows.
+#' @param header Whether to print the column names as a header row. With
+#'   `FALSE` the header row is left empty and the first column is shown in bold,
+#'   as in the software table of Section 7.
 #'
 #' @return A character string of class `knit_asis`, which knitr writes into the
 #'   document as markdown.
 #' @export
 #' @examples
 #' adrg_table(data.frame(`Program Name` = "adsl.r", Output = "adsl.xpt", check.names = FALSE))
-adrg_table <- function(data, widths = NULL, empty_rows = 1) {
+adrg_table <- function(data, widths = NULL, empty_rows = 1, header = TRUE) {
   cells <- as.matrix(data.frame(lapply(data, as.character), check.names = FALSE, stringsAsFactors = FALSE))
   if (nrow(data) == 0) {
     cells <- matrix("", nrow = empty_rows, ncol = ncol(data))
@@ -60,8 +65,11 @@ adrg_table <- function(data, widths = NULL, empty_rows = 1) {
   cells <- gsub("|", "\\|", cells, fixed = TRUE)
 
   row <- function(x) paste0("| ", paste(x, collapse = " | "), " |")
+  if (!header) {
+    cells[, 1] <- ifelse(nzchar(cells[, 1]), paste0("**", cells[, 1], "**"), "")
+  }
   lines <- c(
-    row(paste0("**", names(data), "**")),
+    row(if (header) paste0("**", names(data), "**") else rep("", ncol(data))),
     row(rep("---", ncol(data))),
     apply(cells, 1, row)
   )

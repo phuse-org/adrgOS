@@ -37,7 +37,7 @@ conversion applies to this submission.
 
 ```{r}
 #| include: false
-# Study settings. Section 7.1 and Appendix I are generated from the paths in adrg.yml.
+# Study settings. The tables in Section 7 and Appendix I are generated from the paths in adrg.yml.
 study <- adrgOS::adrg_config("adrg.yml")
 programs <- paste(c(study$programs$datasets, study$programs$outputs), collapse = "|")
 ```
@@ -309,15 +309,13 @@ Additional compliance evaluation information: the R-generated ADaM datasets were
 
 All programs for analysis datasets and primary and secondary efficacy results are submitted using the following software and configuration.
 
-| | |
-|---|---|
-| **Language** | R |
-| **Operating System / Platform** | Linux. **To confirm:** the distribution and architecture are not recorded in the submission materials. |
-| **Software** | R 4.2.3. **To confirm:** the IDE used for the analysis is not recorded. |
-| **Initial Date (Time = 0) for Software** | 01 January 1970 |
-| **Management Tool (if applicable)** | renv 0.17.0, with the Posit Package Manager CRAN snapshot dated 2023-03-15 |
-
-: {tbl-colwidths="[40,60]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_environment(study$paths$lockfile, study$environment),
+  widths = c(40, 60),
+  header = FALSE
+)
+```
 
 ## Analysis Dataset Programs
 
@@ -330,14 +328,12 @@ adrgOS::adrg_table(
 
 ## Analysis Output Programs
 
-| **Program Name** | **Output Number** | **Title** | **Input Dataset** |
-|---|---|---|---|
-| tlf-demographic.r | Table 14-2.01 | Summary of Demographic and Baseline Characteristics | ADSL |
-| tlf-primary.r     | Table 14-3.01 | Primary Endpoint Analysis: ADAS Cog (11) - Change from Baseline to Week 24 - LOCF | ADSL, ADADAS |
-| tlf-efficacy.r    | Table 14-3.02 | ANCOVA of Change from Baseline at Week 20 | ADSL, ADLBC |
-| tlf-kmplot.r      | Figure 14-1   | KM plot for Time to First Dermatologic Event: Safety population | ADSL, ADTTE |
-
-: {tbl-colwidths="[22,16,42,20]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_output_programs(study$paths$programs, study$programs$outputs, study$outputs),
+  widths = c(22, 16, 42, 20)
+)
+```
 
 # Appendix I: Macros, Functions or Packages Submitted {.unnumbered}
 

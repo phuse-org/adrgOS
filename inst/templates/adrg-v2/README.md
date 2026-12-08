@@ -17,15 +17,22 @@ adrgOS::use_adrg_template("path/to/study/adrg")
 This copies `adrg.qmd`, `adrg.yml` and `reference.docx` into the study folder.
 
 1.  Edit `adrg.yml`: set the paths to the study's programs folder and renv
-    lockfile, and give a description for each package.
+    lockfile, and add the details that are not in those files (operating system,
+    output numbers and titles, package descriptions).
 2.  Write the narrative in `adrg.qmd`, in place of the prompts.
 3.  Render with `quarto render adrg.qmd`.
 
-Section 7.1 (Analysis Dataset Programs) and Appendix I (Macros, Functions or
-Packages Submitted) are generated from the programs and the lockfile by
-`adrg_dataset_programs()` and `adrg_packages()`. With no paths set in
-`adrg.yml`, the document renders as the blank template. The other tables are
-still filled in by hand.
+These tables are generated from the programs and the lockfile:
+
+| Table                                  | Function                  | From the files                          | From `adrg.yml`                        |
+|----------------------------------------|---------------------------|-----------------------------------------|----------------------------------------|
+| Section 7 software table               | `adrg_environment()`      | R version, package management tool      | Operating system, other software       |
+| 7.1 Analysis Dataset Programs          | `adrg_dataset_programs()` | Programs, output datasets, packages     |                                        |
+| 7.2 Analysis Output Programs           | `adrg_output_programs()`  | Programs, input datasets                | Output numbers and titles              |
+| Appendix I Packages Submitted          | `adrg_packages()`         | Packages, versions, dependencies, class | Descriptions, packages not in lockfile |
+
+With no paths set in `adrg.yml`, the document renders as the blank template.
+The other tables are still filled in by hand.
 
 ## Files
 

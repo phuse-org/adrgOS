@@ -66,6 +66,112 @@ adrg_dataset_programs <- function(programs_dir = NULL, pattern = "^ad.*\\.[rR]$"
   )
 }
 
+#' List the datasets read by an R program
+#'
+#' Finds the data files a program reads, such as `adsl.xpt`. The program is
+#' parsed, not run. A file counts as read when its name appears inside a call to
+#' a function whose name suggests reading (for example `read_xpt()` or
+#' `readRDS()`), and not inside one that suggests writing.
+#'
+#' @param file Path to an R program.
+#'
+#' @return A character vector of dataset names in upper case, without the file
+#'   extension. `ADSL` comes first when present, and the rest are in
+#'   alphabetical order.
+#' @export
+#' @examples
+#' program <- tempfile(fileext = ".r")
+#' writeLines(c(
+#'   "adsl <- haven::read_xpt(file.path(path$adam, 'adsl.xpt'))",
+#'   "xportr::xportr_write(adae, 'adae.xpt')"
+#' ), program)
+#' adrg_program_inputs(program)
+adrg_program_inputs <- function(file) {
+  tokens <- utils::getParseData(parse(file, keep.source = TRUE))
+  files <- tokens[
+    tokens$token == "STR_CONST" &
+      grepl("\\.(xpt|sas7bdat|rds|parquet|json|csv)[\"']$", tokens$text, ignore.case = TRUE), ,
+    drop = FALSE
+  ]
+
+  is_input <- vapply(seq_len(nrow(files)), function(i) {
+    calls <- enclosing_calls(tokens, files$parent[i])
+    any(grepl("read|load|import|open", calls, ignore.case = TRUE)) &&
+      !any(grepl("write|save|export", calls, ignore.case = TRUE))
+  }, logical(1))
+
+  names <- gsub("^[\"']|[\"']$", "", files$text[is_input])
+  names <- unique(toupper(tools::file_path_sans_ext(basename(names))))
+  c(intersect("ADSL", names), sort(setdiff(names, "ADSL")))
+}
+
+# Names of the functions whose calls enclose the expression with the given id.
+enclosing_calls <- function(tokens, id) {
+  calls <- character()
+  while (!is.na(id) && id != 0) {
+    children <- tokens[tokens$parent == id, , drop = FALSE]
+    children <- children[order(children$line1, children$col1), , drop = FALSE]
+    if (nrow(children) > 1 && children$token[2] == "'('") {
+      first <- children[1, ]
+      inside <- tokens$token == "SYMBOL_FUNCTION_CALL" &
+        (tokens$line1 > first$line1 | (tokens$line1 == first$line1 & tokens$col1 >= first$col1)) &
+        (tokens$line2 < first$line2 | (tokens$line2 == first$line2 & tokens$col2 <= first$col2))
+      calls <- c(calls, tokens$text[inside])
+    }
+    id <- tokens$parent[match(id, tokens$id)]
+  }
+  calls
+}
+
+#' Analysis output programs (ADRG Section 7.2)
+#'
+#' Builds the table for Section 7.2 of the ADRG: one row per analysis output
+#' program, with the output number, the title and the analysis datasets the
+#' program reads.
+#'
+#' The input datasets are found in the programs (see [adrg_program_inputs()]).
+#' Output numbers and titles cannot be read from a program reliably, so they
+#' are supplied through `outputs`: a named list with one entry per program file
+#' name, each a list with `number` and `title`.
+#'
+#' @param programs_dir Folder that holds the programs. `NULL` gives an empty
+#'   table.
+#' @param pattern Regular expression that identifies analysis output programs
+#'   by file name.
+#' @param outputs Named list of output numbers and titles; see above.
+#'
+#' @return A data frame with the columns of the template table: `Program Name`,
+#'   `Output Number`, `Title` and `Input Dataset`.
+#' @export
+adrg_output_programs <- function(programs_dir = NULL, pattern = "^tlf.*\\.[rR]$",
+                                 outputs = list()) {
+  files <- program_files(programs_dir, pattern)
+  programs <- basename(files)
+
+  missing <- setdiff(programs, names(outputs))
+  if (length(missing)) {
+    warning(
+      "No output number and title in `outputs` for: ", paste(missing, collapse = ", "),
+      call. = FALSE
+    )
+  }
+  field <- function(name) {
+    vapply(programs, function(p) as.character(outputs[[p]][[name]] %||% ""), character(1))
+  }
+  inputs <- vapply(files, function(f) {
+    paste(adrg_program_inputs(f), collapse = ", ")
+  }, character(1))
+
+  data.frame(
+    `Program Name` = programs,
+    `Output Number` = unname(field("number")),
+    Title = unname(field("title")),
+    `Input Dataset` = unname(inputs),
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+}
+
 program_files <- function(programs_dir, pattern) {
   if (is.null(programs_dir)) {
     return(character())

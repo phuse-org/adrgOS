@@ -14,7 +14,7 @@
 #'
 #' @return A list with the elements `paths`, `programs`, `packages`,
 #'   `environment`, `outputs`, `standards`, `datasets`, `answers`, `conformance`,
-#'   `issues` and `estimands`, plus any other entries in the file. `paths$programs` and `paths$lockfile` are `NULL`
+#'   `issues`, `estimands` and `protocol`, plus any other entries in the file. `paths$programs` and `paths$lockfile` are `NULL`
 #'   when they are not set.
 #' @export
 adrg_config <- function(path = "adrg.yml") {
@@ -43,6 +43,7 @@ adrg_config <- function(path = "adrg.yml") {
   config$conformance <- config$conformance %||% list()
   config$issues <- config$issues %||% list()
   config$estimands <- config$estimands %||% list()
+  config$protocol <- config$protocol %||% list()
   config$draft <- isTRUE(config$draft)
   options(adrgOS.draft = config$draft)
   config

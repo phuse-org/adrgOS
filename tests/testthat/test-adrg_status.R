@@ -20,13 +20,13 @@ test_that("adrg_status reports the blank template as to do", {
 
   # every generated table and checked question waits for the study's files
   expect_equal(unique(status$Status[status$Type != "Hand-written"]), "To do")
-  expect_equal(sum(status$Type == "Generated"), 11)
-  expect_equal(sum(status$Type == "Suggested answer"), 6)
+  expect_equal(sum(status$Type == "Generated"), 14)
+  expect_equal(sum(status$Type == "Suggested answer"), 10)
 
   standards <- row_of(status, "1.3 Study Data Standards", "Generated")
   expect_match(standards$Detail, "Set paths.define and paths.sdtm_define in adrg.yml.", fixed = TRUE)
   expect_match(row_of(status, "6.1 Conformance Inputs", "Generated")$Detail, "`conformance:`", fixed = TRUE)
-  expect_match(row_of(status, "2.1 Protocol Number", "Hand-written")$Detail, "3 template prompts remain")
+  expect_match(row_of(status, "2.1 Protocol Number", "Generated")$Detail, "Not known: number, title, versions", fixed = TRUE)
   expect_match(row_of(status, "1.2 Acronyms", "Hand-written")$Detail, "empty rows")
   # unnumbered sections keep their title without a number
   expect_true(any(startsWith(status$Section, "Appendix I:")))

@@ -17,9 +17,10 @@
         <ItemRef ItemOID="IT.ADSL.USUBJID" Mandatory="Yes"/>
         <def:Class Name="SUBJECT LEVEL ANALYSIS DATASET"/>
       </ItemGroupDef>
-      <ItemGroupDef OID="IG.ADAE" Name="ADAE" Repeating="Yes" Purpose="Analysis" def:Structure="One record per event">
+      <ItemGroupDef OID="IG.ADAE" Name="ADAE" Repeating="Yes" Purpose="Analysis" def:Structure="One record per event" def:CommentOID="COM.ADAE">
         <Description><TranslatedText xml:lang="en">Adverse Events Analysis Dataset</TranslatedText></Description>
-        <ItemRef ItemOID="IT.ADAE.USUBJID" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.ADAE.AESEQ" Mandatory="Yes" KeySequence="2"/>
+        <ItemRef ItemOID="IT.ADAE.USUBJID" Mandatory="Yes" KeySequence="1"/>
         <def:Class Name="OCCURRENCE DATA STRUCTURE"/>
       </ItemGroupDef>
       <ItemDef OID="IT.ADSL.USUBJID" Name="USUBJID" DataType="text" Length="20">
@@ -28,6 +29,12 @@
       <ItemDef OID="IT.ADAE.USUBJID" Name="USUBJID" DataType="text" Length="20">
         <Description><TranslatedText xml:lang="en">Unique Subject Identifier</TranslatedText></Description>
       </ItemDef>
+      <ItemDef OID="IT.ADAE.AESEQ" Name="AESEQ" DataType="integer" Length="8">
+        <Description><TranslatedText xml:lang="en">Sequence Number</TranslatedText></Description>
+      </ItemDef>
+      <def:CommentDef OID="COM.ADAE">
+        <Description><TranslatedText xml:lang="en">Treatment-emergent events only.</TranslatedText></Description>
+      </def:CommentDef>
       <CodeList OID="CL.AEDICT" Name="Adverse Event Dictionary" DataType="text">
         <ExternalCodeList Dictionary="MedDRA" Version="26.0"/>
       </CodeList>

@@ -109,6 +109,10 @@ generators <- function() {
       source = NULL, columns = all_columns,
       none = "List the estimands under `estimands:` in adrg.yml, or replace the table with text if none are defined."
     ),
+    adrg_source_data = list(
+      item = "Source data table", paths = "programs", source = "the analysis dataset programs",
+      columns = function(data) character()
+    ),
     adrg_core_variables = list(
       item = "Core variables table", paths = "define", source = "the ADaM define.xml",
       columns = all_columns
@@ -238,7 +242,7 @@ section_calls <- function(code) {
     if (!is.call(e)) {
       return()
     }
-    if (call_name(e) %in% c(names(generators()), "adrg_answer")) {
+    if (call_name(e) %in% c(names(generators()), "adrg_answer", "adrg_protocol", "adrg_dataset_sections")) {
       found[[length(found) + 1]] <<- e
       return()
     }
@@ -289,7 +293,7 @@ generated_status <- function(name, call, env, study) {
       )
     }
   )
-  if (isTRUE(entry$needs_sections)) {
+  if (isTRUE(entry$needs_sections) && !isTRUE(env$sections_generated)) {
     described <- sub("^\\[?([A-Za-z0-9]+).*", "\\1", data[[1]])
     absent <- described[nzchar(described) & !paste0("sec-", tolower(described)) %in% env$sections]
     if (length(absent)) {
@@ -375,15 +379,24 @@ status_of <- function(lines, study) {
   env <- new.env(parent = environment(adrg_status))
   env$study <- study
   env$programs <- paste(c(study$programs$datasets, study$programs$outputs, study$programs$helpers), collapse = "|")
-  env$checks <- adrg_checks(study$paths$define, study$paths$adam, study$paths$sdtm, study$answers)
+  env$checks <- adrg_checks(
+    study$paths$define, study$paths$adam, study$paths$sdtm, study$answers,
+    study$paths$programs, study$programs
+  )
 
   env$sections <- section_ids(lines)
+  env$sections_generated <- sections_generated(lines)
 
   rows <- list()
   for (section in qmd_sections(lines)) {
     items <- lapply(section_calls(section$code), function(call) {
       name <- call_name(call)
-      if (name == "adrg_answer") answer_status(call, env) else generated_status(name, call, env, study)
+      switch(name,
+        adrg_answer = answer_status(call, env),
+        adrg_protocol = protocol_status(call, env),
+        adrg_dataset_sections = sections_status(study),
+        generated_status(name, call, env, study)
+      )
     })
     items <- c(items, list(text_status(section$text)))
     for (item in Filter(Negate(is.null), items)) {
@@ -400,4 +413,47 @@ status_of <- function(lines, study) {
   rownames(status) <- NULL
   class(status) <- c("adrg_status", "data.frame")
   status
+}
+
+protocol_status <- function(call, env) {
+  values <- tryCatch(attr(eval(call, env), "values"), error = function(e) NULL)
+  row <- function(status, detail) {
+    list(Item = "Protocol number, title and versions", Type = "Generated", Status = status, Detail = detail)
+  }
+  if (is.null(values)) {
+    return(row("To do", "Could not be generated."))
+  }
+  empty <- names(values)[!nzchar(unlist(values))]
+  if (length(empty)) {
+    return(row("To do", sprintf(
+      "Not known: %s. Set paths.define and paths.sdtm, or give them under `protocol:` in adrg.yml.",
+      paste(empty, collapse = ", ")
+    )))
+  }
+  if (any(grepl("To confirm", unlist(values), fixed = TRUE))) {
+    return(row("To confirm", "A value is marked \"To confirm\"."))
+  }
+  row("Done", "From the define.xml, the TS dataset and protocol: in adrg.yml.")
+}
+
+sections_status <- function(study) {
+  row <- function(status, detail) {
+    list(Item = "Sections that describe each dataset", Type = "Generated", Status = status, Detail = detail)
+  }
+  if (is.null(study$paths$define)) {
+    return(row("To do", "Set paths.define in adrg.yml."))
+  }
+  names <- analysis_datasets(read_define(study$paths$define)$datasets)$name
+  described <- vapply(names, function(n) !is.null(study$datasets[[n]]$description), logical(1))
+  if (any(!described)) {
+    return(row("To do", sprintf(
+      "%d of %d datasets have no description (%s); give `description:` for each under `datasets:` in adrg.yml.",
+      sum(!described), length(names), paste(names[!described], collapse = ", ")
+    )))
+  }
+  text <- unlist(lapply(study$datasets[names], function(d) c(d$description, d$date_imputation)))
+  if (any(grepl("To confirm", text, fixed = TRUE))) {
+    return(row("To confirm", "A description is marked \"To confirm\"."))
+  }
+  row("Done", sprintf("%d sections, from the ADaM define.xml and datasets: in adrg.yml.", length(names)))
 }

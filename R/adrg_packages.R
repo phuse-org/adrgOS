@@ -19,6 +19,10 @@
 #' includes packages it links to at compile time (such as `cpp11`) as well as
 #' its Imports and Depends, so these appear in the Dependencies column.
 #'
+#' The description of a package is its title: taken from the lockfile when it
+#' records one, and otherwise from the package as installed. Give `description`
+#' in `overrides` to replace it.
+#'
 #' @param programs_dir Folder that holds the programs. `NULL` gives an empty
 #'   table.
 #' @param lockfile Path to the lockfile, of renv (JSON) or of uvr (`uvr.lock`).
@@ -51,7 +55,7 @@ adrg_packages <- function(programs_dir = NULL, lockfile = NULL,
     data.frame(
       `Macro/Function/Package Name` = pkg,
       `Version (if applicable)` = as.character(over$version %||% lock$Version %||% ""),
-      `Description/Purpose` = over$description %||% "",
+      `Description/Purpose` = over$description %||% package_title(pkg, lock),
       Dependencies = if (length(dependencies)) paste(sort_names(unlist(dependencies)), collapse = ", ") else "None",
       `Proprietary/Open-Source` = over$classification %||% lock_classification(lock),
       check.names = FALSE,
@@ -69,6 +73,22 @@ adrg_packages <- function(programs_dir = NULL, lockfile = NULL,
     stringsAsFactors = FALSE
   )
   do.call(rbind, c(list(empty), rows))
+}
+
+# The title of a package: from the lockfile when it records one, as newer renv
+# lockfiles do, and otherwise from the package as installed.
+package_title <- function(pkg, lock) {
+  title <- lock$Title
+  if (is.null(title)) {
+    title <- tryCatch(
+      suppressWarnings(utils::packageDescription(pkg, fields = "Title")),
+      error = function(e) NA_character_
+    )
+  }
+  if (is.null(title) || is.na(title)) {
+    return("")
+  }
+  trimws(gsub("[[:space:]]+", " ", title))
 }
 
 read_lockfile <- function(lockfile) {

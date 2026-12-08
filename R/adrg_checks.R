@@ -11,10 +11,14 @@
 #' |---|---|---|
 #' | `arm_trtp` | 3.3 ARM versus TRTxxP | ADSL |
 #' | `actarm_trta` | 3.3 ACTARM versus TRTxxA | ADSL, and DM for ACTARM |
+#' | `planned_actual` | 3.3 Planned and actual treatment variables | output programs |
 #' | `treatment_grouping` | 3.3 Treatment grouping variables | define.xml |
 #' | `windowing` | 3.5 Windowing | define.xml |
+#' | `unscheduled_visits` | 3.5 Unscheduled visits | analysis datasets |
 #' | `date_imputation` | 3.6 Date imputation | define.xml |
+#' | `intermediate_datasets` | 4.3 Intermediate datasets | dataset programs |
 #' | `screen_failures` | 5.1 Screen failures | DM and ADSL |
+#' | `ongoing_study` | 5.1 Ongoing study | TS |
 #'
 #' A check whose inputs are missing gives no suggestion. For date imputation
 #' the files can show where imputation flags exist but not whether the rules
@@ -29,25 +33,38 @@
 #'   `.parquet`.
 #' @param answers Named list of confirmed answers, keyed by `id`. A confirmed
 #'   answer replaces the suggestion.
+#' @param programs Folder that holds the analysis programs.
+#' @param patterns List with `datasets` and `outputs`: regular expressions that
+#'   identify the dataset programs and the output programs by file name.
 #'
 #' @return A data frame with one row per question and the columns `id`,
 #'   `section`, `question`, `answer` (`"Yes"`, `"No"`, `"Not applicable"` or
 #'   `NA`), `evidence`, `confirmed` (the text from `answers`, or `NA`) and
 #'   `prompt` (the text of the blank template).
 #' @export
-adrg_checks <- function(define = NULL, adam = NULL, sdtm = NULL, answers = list()) {
+adrg_checks <- function(define = NULL, adam = NULL, sdtm = NULL, answers = list(),
+                        programs = NULL, patterns = list()) {
   checks <- check_questions()
   variables <- if (is.null(define)) NULL else analysis_variables(define)
   adsl <- read_dataset(adam, "adsl")
   dm <- read_dataset(sdtm, "dm")
+  ts <- read_dataset(sdtm, "ts")
+  patterns <- utils::modifyList(
+    list(datasets = "^ad.*\\.[rR]$", outputs = "^tlf.*\\.[rR]$"),
+    as.list(patterns)
+  )
 
   results <- list(
     arm_trtp = check_arm_trtp(adsl),
     actarm_trta = check_actarm_trta(adsl, dm),
+    planned_actual = check_planned_actual(programs, patterns$outputs),
     treatment_grouping = check_treatment_grouping(variables),
     windowing = check_windowing(variables),
+    unscheduled_visits = check_unscheduled_visits(adam),
     date_imputation = check_date_imputation(variables),
-    screen_failures = check_screen_failures(adsl, dm)
+    intermediate_datasets = check_intermediate_datasets(programs, patterns$datasets, define),
+    screen_failures = check_screen_failures(adsl, dm),
+    ongoing_study = check_ongoing_study(ts)
   )
   checks$answer <- vapply(checks$id, function(id) results[[id]]$answer %||% NA_character_, character(1))
   checks$evidence <- vapply(checks$id, function(id) results[[id]]$evidence %||% NA_character_, character(1))
@@ -95,23 +112,37 @@ adrg_answer <- function(checks, id) {
 check_questions <- function() {
   yes_no <- "\\<Yes/No\\> (insert additional text here)"
   mapping <- "\\<Yes/No\\> (insert additional text here or a mapping table or a figure)"
-  data.frame(
-    id = c(
-      "arm_trtp", "actarm_trta", "treatment_grouping", "windowing",
-      "date_imputation", "screen_failures"
+  angle <- "\\<Yes/No\\> \\<insert additional text here\\>"
+  questions <- list(
+    c("arm_trtp", "3.3", "Are the values of ARM equivalent in meaning to values of TRTxxP?", mapping),
+    c(
+      "actarm_trta", "3.3",
+      "If TRTxxA is used, then are the values of ACTARM equivalent in meaning to values of TRTxxA?", mapping
     ),
-    section = c("3.3", "3.3", "3.3", "3.5", "3.6", "5.1"),
-    question = c(
-      "Are the values of ARM equivalent in meaning to values of TRTxxP?",
-      "If TRTxxA is used, then are the values of ACTARM equivalent in meaning to values of TRTxxA?",
-      "Are both planned and actual treatment grouping variables used in analysis?",
-      "Was windowing used in one or more analysis datasets?",
-      "If date imputation was performed, were the same rules used across analysis datasets?",
-      "Are data for screen failures, including data for run-in screening, included in ADaM datasets?"
+    c("planned_actual", "3.3", "Are both planned and actual treatment variables used in analysis?", mapping),
+    c(
+      "treatment_grouping", "3.3",
+      "Are both planned and actual treatment grouping variables used in analysis?", mapping
     ),
-    prompt = c(mapping, mapping, mapping, yes_no, yes_no, "\\<Yes/No\\> \\<insert additional text here\\>"),
-    stringsAsFactors = FALSE
+    c("windowing", "3.5", "Was windowing used in one or more analysis datasets?", yes_no),
+    c("unscheduled_visits", "3.5", "Were unscheduled visits used in any analyses?", yes_no),
+    c(
+      "date_imputation", "3.6",
+      "If date imputation was performed, were the same rules used across analysis datasets?", yes_no
+    ),
+    c(
+      "intermediate_datasets", "4.3", "Were intermediate datasets created?",
+      "(insert your text here or indicate there are no intermediate datasets)"
+    ),
+    c(
+      "screen_failures", "5.1",
+      "Are data for screen failures, including data for run-in screening, included in ADaM datasets?", angle
+    ),
+    c("ongoing_study", "5.1", "Are data taken from an ongoing study?", angle)
   )
+  questions <- as.data.frame(do.call(rbind, questions), stringsAsFactors = FALSE)
+  names(questions) <- c("id", "section", "question", "prompt")
+  questions
 }
 
 read_dataset <- function(dir, name) {
@@ -271,4 +302,114 @@ check_screen_failures <- function(adsl, dm) {
   } else {
     list(answer = "Yes", evidence = sprintf("%s and includes %d of them.", summary, in_adsl))
   }
+}
+
+# Counts the output programs that refer to planned and to actual treatment
+# variables.
+check_planned_actual <- function(programs, pattern) {
+  files <- program_files(programs, pattern)
+  if (!length(files)) {
+    return(NULL)
+  }
+  used <- lapply(files, function(file) {
+    tokens <- utils::getParseData(parse(file, keep.source = TRUE))
+    text <- gsub("[\"']", "", tokens$text[tokens$token %in% c("SYMBOL", "STR_CONST", "SYMBOL_SUB")])
+    unique(regmatches(text, regexpr("^TRT([0-9]{2})?[PA]N?$", text)))
+  })
+  summarise <- function(letter) {
+    hit <- lapply(used, function(x) unique(sub("N$", "", x[grepl(paste0(letter, "N?$"), x)])))
+    variables <- sort(unique(unlist(hit)))
+    list(
+      n = sum(lengths(hit) > 0),
+      text = if (length(variables)) paste(variables, collapse = ", ") else "none"
+    )
+  }
+  planned <- summarise("P")
+  actual <- summarise("A")
+  evidence <- sprintf(
+    "Of %d output programs, %d refer to planned treatment variables (%s) and %d to actual treatment variables (%s).",
+    length(files), planned$n, planned$text, actual$n, actual$text
+  )
+  if (planned$n == 0 && actual$n == 0) {
+    return(list(evidence = evidence))
+  }
+  list(answer = if (planned$n > 0 && actual$n > 0) "Yes" else "No", evidence = evidence)
+}
+
+dataset_files <- function(dir) {
+  if (is.null(dir)) {
+    return(character())
+  }
+  list.files(dir, pattern = "\\.(xpt|sas7bdat|rds|parquet)$", ignore.case = TRUE, full.names = TRUE)
+}
+
+# Looks for records of unscheduled visits in the analysis datasets. Whether
+# they are used in an analysis is for the author to say.
+check_unscheduled_visits <- function(adam) {
+  files <- dataset_files(adam)
+  if (!length(files)) {
+    return(NULL)
+  }
+  found <- character()
+  for (file in files) {
+    name <- tools::file_path_sans_ext(basename(file))
+    data <- read_dataset(adam, name)
+    columns <- intersect(c("VISIT", "AVISIT"), names(data))
+    records <- Reduce(`|`, lapply(columns, function(v) grepl("unsch", data[[v]], ignore.case = TRUE)), FALSE)
+    if (any(records)) {
+      found <- c(found, sprintf("%s (%d records)", toupper(name), sum(records)))
+    }
+  }
+  if (length(found)) {
+    list(evidence = paste0(
+      "Records of unscheduled visits (VISIT or AVISIT) are present in: ", paste(found, collapse = ", "),
+      ". Whether they are used in an analysis is not shown by the data."
+    ))
+  } else {
+    list(evidence = "No records with an unscheduled visit name (VISIT or AVISIT) were found in the analysis datasets.")
+  }
+}
+
+# Data files that the dataset programs write and that are not analysis
+# datasets.
+check_intermediate_datasets <- function(programs, pattern, define) {
+  files <- program_files(programs, pattern)
+  if (!length(files)) {
+    return(NULL)
+  }
+  final <- tolower(tools::file_path_sans_ext(basename(files)))
+  if (!is.null(define)) {
+    final <- union(final, tolower(analysis_datasets(read_define(define)$datasets)$name))
+  }
+  other <- unlist(lapply(files, function(file) {
+    written <- program_written(file)
+    written <- written[!tolower(tools::file_path_sans_ext(written)) %in% final]
+    if (length(written)) sprintf("%s (%s)", written, basename(file)) else character()
+  }))
+  if (length(other)) {
+    list(evidence = paste0(
+      "The dataset programs also write data files that are not analysis datasets: ",
+      paste(other, collapse = ", "), "."
+    ))
+  } else {
+    list(evidence = sprintf(
+      "The %d dataset programs write no data files other than the analysis datasets.", length(files)
+    ))
+  }
+}
+
+check_ongoing_study <- function(ts) {
+  if (is.null(ts) || !all(c("TSPARMCD", "TSVAL") %in% names(ts))) {
+    return(NULL)
+  }
+  value <- toupper(trimws(ts$TSVAL[ts$TSPARMCD %in% "ONGOSIND"]))
+  value <- value[!is.na(value) & nzchar(value)]
+  if (!length(value)) {
+    return(list(evidence = "The trial summary (TS) dataset has no ongoing study indicator (ONGOSIND)."))
+  }
+  answer <- c(Y = "Yes", N = "No")[value[1]]
+  list(
+    answer = if (is.na(answer)) NULL else unname(answer),
+    evidence = sprintf("The trial summary (TS) dataset records the ongoing study indicator ONGOSIND = %s.", value[1])
+  )
 }

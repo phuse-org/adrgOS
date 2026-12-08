@@ -17,7 +17,7 @@ answer_of <- function(checks, id) checks$answer[checks$id == id]
 test_that("adrg_checks gives no suggestions without inputs", {
   checks <- adrg_checks()
   expect_named(checks, c("id", "section", "question", "answer", "evidence", "confirmed", "prompt"))
-  expect_equal(nrow(checks), 6)
+  expect_equal(nrow(checks), 10)
   expect_true(all(is.na(checks$answer)))
   expect_true(all(is.na(checks$evidence)))
   expect_true(all(is.na(checks$confirmed)))

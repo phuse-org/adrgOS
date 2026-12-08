@@ -123,6 +123,13 @@ adrg_program_inputs <- function(file) {
 # one, and otherwise the program name with the extension .xpt.
 program_output <- function(file) {
   stem <- tolower(tools::file_path_sans_ext(basename(file)))
+  names <- program_written(file)
+  own <- names[tolower(tools::file_path_sans_ext(names)) == stem]
+  if (length(own)) own[1] else paste0(stem, ".xpt")
+}
+
+# The data files a program writes.
+program_written <- function(file) {
   tokens <- utils::getParseData(parse(file, keep.source = TRUE))
   files <- tokens[
     tokens$token == "STR_CONST" &
@@ -132,9 +139,7 @@ program_output <- function(file) {
   written <- vapply(seq_len(nrow(files)), function(i) {
     any(grepl("write|save|export", enclosing_calls(tokens, files$parent[i]), ignore.case = TRUE))
   }, logical(1))
-  names <- basename(gsub("^[\"']|[\"']$", "", files$text[written]))
-  own <- names[tolower(tools::file_path_sans_ext(names)) == stem]
-  if (length(own)) own[1] else paste0(stem, ".xpt")
+  unique(basename(gsub("^[\"']|[\"']$", "", files$text[written])))
 }
 
 # Name of the function a string is given to directly, or "" when it is not an

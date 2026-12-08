@@ -37,7 +37,10 @@ prompt to replace or remove.
 # Study settings. With no paths set in adrg.yml the tables below are left empty.
 study <- adrgOS::adrg_config("adrg.yml")
 programs <- paste(c(study$programs$datasets, study$programs$outputs, study$programs$helpers), collapse = "|")
-checks <- adrgOS::adrg_checks(study$paths$define, study$paths$adam, study$paths$sdtm, study$answers)
+checks <- adrgOS::adrg_checks(
+  study$paths$define, study$paths$adam, study$paths$sdtm, study$answers,
+  study$paths$programs, study$programs
+)
 ```
 
 ```{r}
@@ -76,7 +79,13 @@ adrgOS::adrg_table(
 
 ## Source Data Used for Analysis Dataset Creation
 
-(insert your text here)
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_source_data(study$paths$programs, study$programs$datasets),
+  widths = c(30, 70),
+  empty_text = "(insert your text here)"
+)
+```
 
 Include the following text if applicable: Please refer to the Legacy Data Conversion Plan and Report Appendix for additional details.
 
@@ -84,11 +93,9 @@ Include the following text if applicable: Please refer to the Legacy Data Conver
 
 ## Protocol Number and Title
 
-Protocol Number:
-
-Protocol Title:
-
-Protocol Versions:
+```{r}
+adrgOS::adrg_protocol(study$paths$define, study$paths$sdtm, study$protocol)
+```
 
 (Note changes in protocol amendments that affected data analysis)
 
@@ -140,7 +147,9 @@ adrgOS::adrg_answer(checks, "actarm_trta")
 
 Are both planned and actual treatment variables used in analysis?
 
-\<Yes/No\> (insert additional text here or a mapping table or a figure)
+```{r}
+adrgOS::adrg_answer(checks, "planned_actual")
+```
 
 **Use of ADaM Treatment Grouping Variables in Analysis**
 
@@ -164,7 +173,9 @@ adrgOS::adrg_answer(checks, "windowing")
 
 Were unscheduled visits used in any analyses?
 
-\<Yes/No\> (insert additional text here)
+```{r}
+adrgOS::adrg_answer(checks, "unscheduled_visits")
+```
 
 **Additional Content of Interest**
 
@@ -210,7 +221,9 @@ adrgOS::adrg_table(
 
 ## Intermediate Datasets
 
-(insert your text here or indicate there are no intermediate datasets)
+```{r}
+adrgOS::adrg_answer(checks, "intermediate_datasets")
+```
 
 # Analysis Dataset Descriptions
 
@@ -224,7 +237,9 @@ adrgOS::adrg_answer(checks, "screen_failures")
 
 Are data taken from an ongoing study?
 
-\<Yes/No\> \<insert additional text here\>
+```{r}
+adrgOS::adrg_answer(checks, "ongoing_study")
+```
 
 Do the analysis datasets support all protocol- and statistical analysis plan-specified objectives?
 
@@ -261,21 +276,9 @@ adrgOS::adrg_table(
 )
 ```
 
-### ADSL - Subject Level Analysis Dataset {#sec-adsl}
-
-(insert your text here)
-
-(insert date imputation rules if applicable)
-
-### ADICE - Intercurrent Events Analysis Dataset \[would be adjusted if more than one dataset is used or if name is different\] {#sec-adice}
-
-(insert your text here)
-
-(insert date imputation rules if applicable)
-
-### Dataset - Dataset Label {#sec-dataset}
-
-(A new section is required for each dataset that is hyperlinked in the inventory table. This section should be copied to create a new section for each dataset. The text in the section header above must be edited to match the dataset name and label, and the section identifier in braces must match the link in the inventory table.)
+```{r}
+adrgOS::adrg_dataset_sections(study$paths$define, study$datasets)
+```
 
 # Data Conformance Summary
 

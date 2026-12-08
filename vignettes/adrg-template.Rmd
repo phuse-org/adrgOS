@@ -36,8 +36,8 @@ The content of the document is of three kinds:
 
 * **Generated tables**, built from the study's files and completed from
   `adrg.yml`.
-* **Suggested answers** to six of the yes/no questions, checked against the
-  study's files and confirmed by the author.
+* **Suggested answers** to ten of the questions, checked against the study's
+  files and confirmed by the author.
 * **Hand-written text**, for everything that only the study team knows.
 
 ## Where the hand-written text goes
@@ -84,8 +84,8 @@ adrg_prefill(
   adam = "datasets/adam", sdtm = "datasets/sdtm", issues = "p21-report.xlsx"
 )
 #> Prefilled ADRG written to adrg.docx
-#>   10 of 11 tables filled from the study's files (3 complete)
-#>   4 of 6 checked questions have a suggested answer
+#>   11 of 12 tables filled from the study's files (4 complete)
+#>   9 of 10 checked questions have a suggested answer or evidence
 #>   The other sections keep the template prompts, to complete in the document.
 ```
 
@@ -269,10 +269,14 @@ The status counts the prompts that remain in each section. Where a point is
 still open, write "To confirm" in the text or in `adrg.yml`: the status
 reports the item as to confirm until those words are removed.
 
-The section that describes each dataset under 5.2 needs the identifier `sec-`
-followed by the dataset name in lower case, for example
-`### ADSL - Subject-Level Analysis Dataset {#sec-adsl}`, so that the inventory
-table links to it.
+The sections that describe each dataset under 5.2 are written by
+`adrg_dataset_sections()`: one per dataset in the define.xml, with its
+structure and key variables. Give the text of each under `datasets:` in
+`adrg.yml`, as `description:` and, if applicable, `date_imputation:`. To write
+these sections in `adrg.qmd` instead, replace that chunk with your own
+sections, each with the identifier `sec-` followed by the dataset name in lower
+case, for example `### ADSL - Subject-Level Analysis Dataset {#sec-adsl}`, so
+that the inventory table links to it.
 
 ## Step 6: review a draft
 

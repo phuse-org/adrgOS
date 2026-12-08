@@ -10,7 +10,7 @@ paths:
   define:          # define.xml of the analysis (ADaM) data
   sdtm_define:     # define.xml of the tabulation (SDTM) data, when it is a separate file
   adam:            # folder that holds the analysis datasets (adsl as xpt, parquet, rds or sas7bdat)
-  sdtm:            # folder that holds the tabulation datasets (dm)
+  sdtm:            # folder that holds the tabulation datasets (dm, ts)
   issues:          # issue summary of the validation report (.csv or .xlsx)
 
 # Draft mode: the rendered document starts with the completion status and marks
@@ -41,12 +41,15 @@ standards:
 #   ADADAS:
 #     purpose: "E"       # E, S, I or a combination such as E/S
 #     primary: true      # also: baseline, other
+#     description: "Text of the section that describes the dataset."
+#     date_imputation: "Date imputation rules, if applicable."
 datasets:
 
 # Confirmed answers to the yes/no questions that adrgOS checks. Until an answer
 # is given here, the document shows the suggested answer marked "to confirm".
 # Keys: arm_trtp, actarm_trta, treatment_grouping, windowing, date_imputation,
-# screen_failures.
+# screen_failures, planned_actual, unscheduled_visits, intermediate_datasets,
+# ongoing_study.
 #
 # answers:
 #   screen_failures: "No. Screen failures are not included in the analysis datasets."
@@ -69,6 +72,14 @@ conformance:
 # issues:
 #   AD1012.ADSL: "This is a sponsor extension to the ADaM model."
 issues:
+
+# Protocol details for Section 2.1 that are not in the files. The number is
+# read from the define.xml and the title from the TS dataset; an entry here
+# replaces what is read.
+#
+# protocol:
+#   versions: "Version 1.0, 01 January 2026; Amendment 1, 01 June 2026"
+protocol:
 
 # Estimands and estimators for Section 3.1, from the statistical analysis plan.
 #

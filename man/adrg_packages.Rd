@@ -47,4 +47,8 @@ named list with one entry per package, each a list with any of \code{version},
 The lockfile records the packages a package needs to be installed. This
 includes packages it links to at compile time (such as \code{cpp11}) as well as
 its Imports and Depends, so these appear in the Dependencies column.
+
+The description of a package is its title: taken from the lockfile when it
+records one, and otherwise from the package as installed. Give \code{description}
+in \code{overrides} to replace it.
 }

@@ -8,8 +8,8 @@
   `adrg_datasets()`, `adrg_conformance_inputs()`, `adrg_issues()`,
   `adrg_environment()`, `adrg_dataset_programs()`, `adrg_output_programs()` and
   `adrg_packages()`, printed with `adrg_table()`.
-* Added `adrg_checks()` and `adrg_answer()`, which suggest answers to six
-  yes/no questions of the ADRG from the study's data and metadata.
+* Added `adrg_checks()` and `adrg_answer()`, which suggest answers to ten
+  questions of the ADRG from the study's data and metadata.
 * Added `adrg_status()` and a draft mode (`adrg_draft_report()`), which report
   what is generated, to confirm and still to do in an ADRG.
 * The table functions read more kinds of study: uvr lockfiles, Parquet
@@ -19,5 +19,9 @@
   one call, to be completed in Word.
 * Added `adrg_estimands()`, which builds the Section 3.1 table from the
   `estimands:` entry of `adrg.yml`.
+* Added `adrg_protocol()` (Section 2.1), `adrg_source_data()` (Section 1.4) and
+  `adrg_dataset_sections()` (one section per dataset under 5.2), which write
+  what the define.xml, the TS dataset and the programs record.
+* `adrg_packages()` fills the description of a package with its title.
 * Added the vignette "Writing an ADRG from the Quarto template".
 * Initial R package.

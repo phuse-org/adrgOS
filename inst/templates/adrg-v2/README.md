@@ -22,21 +22,24 @@ This copies `adrg.qmd`, `adrg.yml` and `reference.docx` into the study folder.
 2.  Write the narrative in `adrg.qmd`, in place of the prompts.
 3.  Render with `quarto render adrg.qmd`.
 
-These tables are generated from the study's files:
+These tables and sections are generated from the study's files:
 
 | Table                             | Function                   | From the files                                     | From `adrg.yml`                        |
 |-----------------------------------|----------------------------|----------------------------------------------------|----------------------------------------|
 | 1.3 Standards and dictionaries    | `adrg_standards()`         | Standards, Define-XML version, dictionaries        | Anything the define.xml does not list  |
+| 1.4 Source data                   | `adrg_source_data()`       | Source datasets each dataset program reads         |                                        |
+| 2.1 Protocol number and title     | `adrg_protocol()`          | Number (define.xml), title (TS dataset)            | Protocol versions                      |
 | 3.1 Estimands and estimators      | `adrg_estimands()`         |                                                    | The estimands, from the SAP            |
 | 3.2 Core variables                | `adrg_core_variables()`    | ADSL variables found in most datasets, with labels |                                        |
 | 4.2 Data dependencies             | `adrg_data_dependencies()` | Analysis datasets each program reads               |                                        |
 | 5.2 Analysis datasets             | `adrg_datasets()`          | Datasets, labels, classes                          | Efficacy/safety, baseline, primary     |
+| 5.2 One section per dataset       | `adrg_dataset_sections()`  | Heading, structure, key variables, comment         | Description, date imputation rules     |
 | 6.1 Conformance inputs            | `adrg_conformance_inputs()`|                                                    | Software and rule versions             |
 | 6.2 Issues summary                | `adrg_issues()`            | Issues in the validation report (.csv or .xlsx)    | Explanation of each issue              |
 | Section 7 software table          | `adrg_environment()`       | R version, package management tool                 | Operating system, other software       |
 | 7.1 Analysis dataset programs     | `adrg_dataset_programs()`  | Programs, output datasets, packages                |                                        |
 | 7.2 Analysis output programs      | `adrg_output_programs()`   | Programs, input datasets                           | Output numbers and titles              |
-| Appendix I Packages submitted     | `adrg_packages()`          | Packages, versions, dependencies, classification   | Descriptions, packages not in lockfile |
+| Appendix I Packages submitted     | `adrg_packages()`          | Packages, versions, titles, dependencies, classification | Other descriptions, packages not in lockfile |
 
 What the study's files can look like:
 
@@ -46,7 +49,7 @@ What the study's files can look like:
 -   **Lockfile** of renv (`renv.lock`) or of uvr (`uvr.lock`).
 -   **define.xml** in Define-XML 2.0 or 2.1, as one file for the analysis data
     and one for the tabulation data, or as one file for both.
--   **Datasets** (`adsl`, `dm`) as `.xpt`, `.sas7bdat`, `.rds` or, with the arrow
+-   **Datasets** (the analysis datasets, `dm`, `ts`) as `.xpt`, `.sas7bdat`, `.rds` or, with the arrow
     package installed, `.parquet`.
 -   **Validation report** as a Pinnacle 21 Excel report or a CSV issue summary.
     From the Excel report the software and rules configuration are also read
@@ -55,10 +58,14 @@ What the study's files can look like:
 Controlled terminology versions are read from Define-XML 2.1 files; Define-XML
 2.0 does not record them, so give them in `adrg.yml`.
 
-Six yes/no questions are checked against the study's files by `adrg_checks()`:
-ARM versus TRTxxP, ACTARM versus TRTxxA and treatment grouping variables (3.3),
-windowing (3.5), date imputation (3.6) and screen failures (5.1). Each shows a
-suggested answer with its evidence, marked "to confirm". Give the confirmed
+Ten questions are checked against the study's files by `adrg_checks()`: ARM
+versus TRTxxP, ACTARM versus TRTxxA, planned and actual treatment variables and
+treatment grouping variables (3.3), windowing and unscheduled visits (3.5),
+date imputation (3.6), intermediate datasets (4.3), screen failures and ongoing
+study (5.1). Each shows a suggested answer with its evidence, marked "to
+confirm". Where the files cannot settle the question, such as whether
+unscheduled visits are used in an analysis, only the evidence is shown and the
+prompt stays. Give the confirmed
 answer under `answers:` in `adrg.yml` and it replaces the suggestion. A
 suggestion only reports what the files show: the author remains responsible
 for the answer. The other questions are answered by hand in `adrg.qmd`.

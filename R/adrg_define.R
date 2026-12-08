@@ -13,7 +13,25 @@ read_define <- function(path) {
   dictionaries <- xml2::xml_find_all(doc, "//ExternalCodeList")
   groups <- xml2::xml_find_all(doc, "//ItemGroupDef")
 
+  # key variables, in key order, and the comment attached to each dataset
+  item_names <- stats::setNames(
+    xml2::xml_attr(xml2::xml_find_all(doc, "//ItemDef"), "Name"),
+    xml2::xml_attr(xml2::xml_find_all(doc, "//ItemDef"), "OID")
+  )
+  keys <- vapply(groups, function(group) {
+    refs <- xml2::xml_find_all(group, "./ItemRef[@KeySequence]")
+    order <- order(as.numeric(xml2::xml_attr(refs, "KeySequence")))
+    paste(item_names[xml2::xml_attr(refs, "ItemOID")[order]], collapse = ", ")
+  }, character(1))
+  comments <- xml2::xml_find_all(doc, "//*[local-name()='CommentDef']")
+  comment_text <- stats::setNames(
+    trimws(gsub("[[:space:]]+", " ", xml2::xml_text(comments))),
+    xml2::xml_attr(comments, "OID")
+  )
+  comment <- unname(comment_text[xml2::xml_attr(groups, "CommentOID")])
+
   list(
+    protocol = xml2::xml_text(xml2::xml_find_first(doc, "//GlobalVariables/ProtocolName")),
     define_version = xml2::xml_attr(mdv, "DefineVersion"),
     standard_name = xml2::xml_attr(mdv, "StandardName"),
     standard_version = xml2::xml_attr(mdv, "StandardVersion"),
@@ -35,6 +53,8 @@ read_define <- function(path) {
       label = trimws(xml2::xml_text(xml2::xml_find_first(groups, "./Description/TranslatedText"))),
       class = define_class(groups),
       purpose = xml2::xml_attr(groups, "Purpose"),
+      keys = keys,
+      comment = ifelse(is.na(comment), "", comment),
       structure = xml2::xml_attr(groups, "Structure"),
       stringsAsFactors = FALSE
     )
@@ -259,6 +279,7 @@ adrg_datasets <- function(define = NULL, datasets = list(), sections = NULL) {
   }
   purpose <- vapply(meta$name, function(n) as.character(datasets[[n]]$purpose %||% ""), character(1))
   sections <- sections %||% document_sections()
+  # the blank template rows carry no structure, keys or comment
   linked <- is.null(sections) | paste0("sec-", tolower(meta$name)) %in% sections
 
   data.frame(
@@ -293,5 +314,15 @@ document_sections <- function(input = knitr::current_input(dir = TRUE)) {
   if (is.null(input) || !file.exists(input)) {
     return(NULL)
   }
-  section_ids(read_qmd(input))
+  lines <- read_qmd(input)
+  # adrg_dataset_sections() writes a section for every dataset
+  if (sections_generated(lines)) {
+    return(NULL)
+  }
+  section_ids(lines)
+}
+
+# Whether the document writes its dataset sections with adrg_dataset_sections().
+sections_generated <- function(lines) {
+  any(grepl("adrg_dataset_sections(", lines, fixed = TRUE))
 }

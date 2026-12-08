@@ -4,7 +4,14 @@
 \alias{adrg_checks}
 \title{Suggested answers to the yes/no questions of the ADRG}
 \usage{
-adrg_checks(define = NULL, adam = NULL, sdtm = NULL, answers = list())
+adrg_checks(
+  define = NULL,
+  adam = NULL,
+  sdtm = NULL,
+  answers = list(),
+  programs = NULL,
+  patterns = list()
+)
 }
 \arguments{
 \item{define}{Path to the define.xml of the analysis (ADaM) data.}
@@ -17,6 +24,11 @@ read as \code{.xpt}, \code{.sas7bdat}, \code{.rds} or, with the arrow package in
 
 \item{answers}{Named list of confirmed answers, keyed by \code{id}. A confirmed
 answer replaces the suggestion.}
+
+\item{programs}{Folder that holds the analysis programs.}
+
+\item{patterns}{List with \code{datasets} and \code{outputs}: regular expressions that
+identify the dataset programs and the output programs by file name.}
 }
 \value{
 A data frame with one row per question and the columns \code{id},
@@ -35,10 +47,14 @@ The questions checked are:\tabular{lll}{
    \code{id} \tab Section \tab Checked against \cr
    \code{arm_trtp} \tab 3.3 ARM versus TRTxxP \tab ADSL \cr
    \code{actarm_trta} \tab 3.3 ACTARM versus TRTxxA \tab ADSL, and DM for ACTARM \cr
+   \code{planned_actual} \tab 3.3 Planned and actual treatment variables \tab output programs \cr
    \code{treatment_grouping} \tab 3.3 Treatment grouping variables \tab define.xml \cr
    \code{windowing} \tab 3.5 Windowing \tab define.xml \cr
+   \code{unscheduled_visits} \tab 3.5 Unscheduled visits \tab analysis datasets \cr
    \code{date_imputation} \tab 3.6 Date imputation \tab define.xml \cr
+   \code{intermediate_datasets} \tab 4.3 Intermediate datasets \tab dataset programs \cr
    \code{screen_failures} \tab 5.1 Screen failures \tab DM and ADSL \cr
+   \code{ongoing_study} \tab 5.1 Ongoing study \tab TS \cr
 }
 
 

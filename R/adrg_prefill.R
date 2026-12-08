@@ -91,7 +91,12 @@ adrg_prefill <- function(output = "adrg.docx", programs = NULL, lockfile = NULL,
   status <- suppressWarnings(
     status_of(read_qmd(file.path(work, "adrg.qmd")), adrg_config(file.path(work, "adrg.yml")))
   )
-  generated <- status[status$Type == "Generated", , drop = FALSE]
+  generated <- status[
+    status$Type == "Generated" & !status$Item %in% c(
+      "Protocol number, title and versions", "Sections that describe each dataset"
+    ), ,
+    drop = FALSE
+  ]
   answers <- status[status$Type == "Suggested answer", , drop = FALSE]
   # a table is empty when its files are not given; the conformance inputs
   # table has no file of its own and is empty when both of its rows are
@@ -99,10 +104,10 @@ adrg_prefill <- function(output = "adrg.docx", programs = NULL, lockfile = NULL,
     (generated$Item == "Conformance inputs table" & startsWith(generated$Detail, "2 of 2 rows")) |
     (generated$Item == "Estimands and estimators table" & startsWith(generated$Detail, "List the estimands"))
   message(sprintf(
-    "Prefilled ADRG written to %s\n  %d of %d tables filled from the study's files (%d complete)\n  %d of %d checked questions have a suggested answer\n  The other sections keep the template prompts, to complete in the document.",
+    "Prefilled ADRG written to %s\n  %d of %d tables filled from the study's files (%d complete)\n  %d of %d checked questions have a suggested answer or evidence\n  The other sections keep the template prompts, to complete in the document.",
     output,
     sum(!empty), nrow(generated), sum(generated$Status == "Done"),
-    sum(answers$Status == "To confirm"), nrow(answers)
+    sum(answers$Status == "To confirm" | grepl("evidence", answers$Detail)), nrow(answers)
   ))
   attr(output, "status") <- status
   invisible(output)

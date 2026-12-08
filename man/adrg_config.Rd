@@ -12,7 +12,7 @@ adrg_config(path = "adrg.yml")
 \value{
 A list with the elements \code{paths}, \code{programs}, \code{packages},
 \code{environment}, \code{outputs}, \code{standards}, \code{datasets}, \code{answers}, \code{conformance},
-\code{issues} and \code{estimands}, plus any other entries in the file. \code{paths$programs} and \code{paths$lockfile} are \code{NULL}
+\code{issues}, \code{estimands} and \code{protocol}, plus any other entries in the file. \code{paths$programs} and \code{paths$lockfile} are \code{NULL}
 when they are not set.
 }
 \description{

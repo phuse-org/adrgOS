@@ -16,8 +16,9 @@ adrgOS::use_adrg_template("path/to/study/adrg")
 
 This copies `adrg.qmd`, `adrg.yml` and `reference.docx` into the study folder.
 
-1.  Edit `adrg.yml`: set the paths to the study's programs folder, renv lockfile
-    and define.xml files, and add the details that are not in those files.
+1.  Edit `adrg.yml`: set the paths to the study's programs folder, renv lockfile,
+    define.xml files, dataset folders and validation issue summary, and add the
+    details that are not in those files.
 2.  Write the narrative in `adrg.qmd`, in place of the prompts.
 3.  Render with `quarto render adrg.qmd`.
 
@@ -29,6 +30,8 @@ These tables are generated from the study's files:
 | 3.2 Core variables                | `adrg_core_variables()`    | ADSL variables found in most datasets, with labels |                                        |
 | 4.2 Data dependencies             | `adrg_data_dependencies()` | Analysis datasets each program reads               |                                        |
 | 5.2 Analysis datasets             | `adrg_datasets()`          | Datasets, labels, classes                          | Efficacy/safety, baseline, primary     |
+| 6.1 Conformance inputs            | `adrg_conformance_inputs()`|                                                    | Software and rule versions             |
+| 6.2 Issues summary                | `adrg_issues()`            | Issues in the validation report (.csv or .xlsx)    | Explanation of each issue              |
 | Section 7 software table          | `adrg_environment()`       | R version, package management tool                 | Operating system, other software       |
 | 7.1 Analysis dataset programs     | `adrg_dataset_programs()`  | Programs, output datasets, packages                |                                        |
 | 7.2 Analysis output programs      | `adrg_output_programs()`   | Programs, input datasets                           | Output numbers and titles              |
@@ -36,6 +39,18 @@ These tables are generated from the study's files:
 
 Controlled terminology versions are read from Define-XML 2.1 files; Define-XML
 2.0 does not record them, so give them in `adrg.yml`.
+
+Six yes/no questions are checked against the study's files by `adrg_checks()`:
+ARM versus TRTxxP, ACTARM versus TRTxxA and treatment grouping variables (3.3),
+windowing (3.5), date imputation (3.6) and screen failures (5.1). Each shows a
+suggested answer with its evidence, marked "to confirm". Give the confirmed
+answer under `answers:` in `adrg.yml` and it replaces the suggestion. A
+suggestion only reports what the files show: the author remains responsible
+for the answer. The other questions are answered by hand in `adrg.qmd`.
+
+For 6.2, export the issue summary of the validation report to CSV, or point to
+the Excel report (this needs the readxl package). Columns are matched by name;
+see `?adrg_issues`.
 
 With no paths set in `adrg.yml`, the document renders as the blank template.
 The remaining tables and all narrative are filled in by hand. The section for

@@ -10,8 +10,8 @@
 #' @param path Path to the settings file.
 #'
 #' @return A list with the elements `paths`, `programs`, `packages`,
-#'   `environment`, `outputs`, `standards` and `datasets`, plus any other entries
-#'   in the file. `paths$programs` and `paths$lockfile` are `NULL`
+#'   `environment`, `outputs`, `standards`, `datasets`, `answers`, `conformance`
+#'   and `issues`, plus any other entries in the file. `paths$programs` and `paths$lockfile` are `NULL`
 #'   when they are not set.
 #' @export
 adrg_config <- function(path = "adrg.yml") {
@@ -36,6 +36,9 @@ adrg_config <- function(path = "adrg.yml") {
   config$outputs <- config$outputs %||% list()
   config$standards <- config$standards %||% list()
   config$datasets <- config$datasets %||% list()
+  config$answers <- config$answers %||% list()
+  config$conformance <- config$conformance %||% list()
+  config$issues <- config$issues %||% list()
   config
 }
 

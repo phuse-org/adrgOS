@@ -37,6 +37,7 @@ prompt to replace or remove.
 # Study settings. With no paths set in adrg.yml the tables below are left empty.
 study <- adrgOS::adrg_config("adrg.yml")
 programs <- paste(c(study$programs$datasets, study$programs$outputs), collapse = "|")
+checks <- adrgOS::adrg_checks(study$paths$define, study$paths$adam, study$paths$sdtm, study$answers)
 ```
 
 # Introduction
@@ -117,13 +118,17 @@ adrgOS::adrg_table(
 
 Are the values of ARM equivalent in meaning to values of TRTxxP?
 
-\<Yes/No\> (insert additional text here or a mapping table or a figure)
+```{r}
+adrgOS::adrg_answer(checks, "arm_trtp")
+```
 
 **ACTARM versus TRTxxA**
 
 If TRTxxA is used, then are the values of ACTARM equivalent in meaning to values of TRTxxA?
 
-\<Yes/No\> (insert additional text here or a mapping table or a figure)
+```{r}
+adrgOS::adrg_answer(checks, "actarm_trta")
+```
 
 **Use of ADaM Treatment Variables in Analysis**
 
@@ -135,7 +140,9 @@ Are both planned and actual treatment variables used in analysis?
 
 Are both planned and actual treatment grouping variables used in analysis?
 
-\<Yes/No\> (insert additional text here or a mapping table or a figure)
+```{r}
+adrgOS::adrg_answer(checks, "treatment_grouping")
+```
 
 ## Participant Issues that Require Special Analysis Rules
 
@@ -145,7 +152,9 @@ Are both planned and actual treatment grouping variables used in analysis?
 
 Was windowing used in one or more analysis datasets?
 
-\<Yes/No\> (insert additional text here)
+```{r}
+adrgOS::adrg_answer(checks, "windowing")
+```
 
 Were unscheduled visits used in any analyses?
 
@@ -159,7 +168,9 @@ Were unscheduled visits used in any analyses?
 
 If date imputation was performed, were the same rules used across analysis datasets?
 
-\<Yes/No\> (insert additional text here)
+```{r}
+adrgOS::adrg_answer(checks, "date_imputation")
+```
 
 If imputation was performed specific to estimands, were there rules that were used in multiple analysis datasets?
 
@@ -201,7 +212,9 @@ adrgOS::adrg_table(
 
 Are data for screen failures, including data for run-in screening (for example, SDTM values of ARMCD='SCRNFAIL', or 'NOTASSGN') included in ADaM datasets?
 
-\<Yes/No\> \<insert additional text here\>
+```{r}
+adrgOS::adrg_answer(checks, "screen_failures")
+```
 
 Are data taken from an ongoing study?
 
@@ -262,12 +275,12 @@ adrgOS::adrg_table(
 
 ## Conformance Inputs
 
-| **Content** | **Software Name and Version** | **Version of Validation Rules** |
-|-------------|-------------------------------|---------------------------------|
-| Datasets    |                               |                                 |
-| Define-XML  |                               |                                 |
-
-: {tbl-colwidths="[20,40,40]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_conformance_inputs(study$conformance),
+  widths = c(20, 40, 40)
+)
+```
 
 Provide any additional compliance evaluation information:
 
@@ -277,14 +290,13 @@ Provide any additional compliance evaluation information:
 
 (insert your text here and/or use following table)
 
-| **Rule ID** | **Diagnostic Message** | **Severity** | **Dataset** | **Count (Issue Rate)** | **Explanation** |
-|-------------|------------------------|--------------|-------------|------------------------|-----------------|
-|             |                        |              |             |                        |                 |
-|             |                        |              |             |                        |                 |
-|             |                        |              |             |                        |                 |
-|             |                        |              |             |                        |                 |
-
-: {tbl-colwidths="[10,25,12,12,16,25]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_issues(study$paths$issues, study$issues),
+  widths = c(10, 25, 12, 12, 16, 25),
+  empty_rows = 4
+)
+```
 
 # Submission of Programs
 

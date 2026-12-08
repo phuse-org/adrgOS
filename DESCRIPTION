@@ -9,6 +9,7 @@ License: MIT + file LICENSE
 URL: https://phuse-org.github.io/adrgOS/
 Imports: 
     dplyr,
+    haven,
     jsonlite,
     knitr,
     NCmisc,
@@ -19,9 +20,11 @@ Imports:
     xml2,
     yaml
 Suggests: 
+    readxl,
     rmarkdown,
     testthat (>= 3.0.0),
-    withr
+    withr,
+    writexl
 VignetteBuilder: 
     knitr
 Config/testthat/edition: 3

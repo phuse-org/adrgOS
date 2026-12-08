@@ -40,6 +40,7 @@ conversion applies to this submission.
 # Study settings. Tables are generated from the paths in adrg.yml where the template calls adrgOS.
 study <- adrgOS::adrg_config("adrg.yml")
 programs <- paste(c(study$programs$datasets, study$programs$outputs), collapse = "|")
+checks <- adrgOS::adrg_checks(study$paths$define, study$paths$adam, study$paths$sdtm, study$answers)
 ```
 
 # Introduction
@@ -131,13 +132,17 @@ adrgOS::adrg_table(
 
 Are the values of ARM equivalent in meaning to values of TRTxxP?
 
-Yes. TRT01P is assigned directly from ARM.
+```{r}
+adrgOS::adrg_answer(checks, "arm_trtp")
+```
 
 **ACTARM versus TRTxxA**
 
 If TRTxxA is used, then are the values of ACTARM equivalent in meaning to values of TRTxxA?
 
-No. TRT01A is used, but it is assigned from TRT01P in `adsl.r`, not from ACTARM. **To confirm:** the SDTM DM dataset contains 12 subjects for whom ARM and ACTARM differ, so the earlier statement that all subjects received the treatment to which they were randomized needs to be reviewed.
+```{r}
+adrgOS::adrg_answer(checks, "actarm_trta")
+```
 
 **Use of ADaM Treatment Variables in Analysis**
 
@@ -149,7 +154,9 @@ Yes. Planned treatment variables are used for the study population and efficacy 
 
 Are both planned and actual treatment grouping variables used in analysis?
 
-No. Treatment grouping variables are not used.
+```{r}
+adrgOS::adrg_answer(checks, "treatment_grouping")
+```
 
 ## Participant Issues that Require Special Analysis Rules
 
@@ -159,7 +166,9 @@ No. Treatment grouping variables are not used.
 
 Was windowing used in one or more analysis datasets?
 
-Yes. In ADADAS, visits are assigned to analysis visits (AVISIT, AVISITN) based on the date of the visit and the visit windows. The window applied is recorded in AWRANGE, and ANL01FL identifies the record selected for analysis within each window.
+```{r}
+adrgOS::adrg_answer(checks, "windowing")
+```
 
 Were unscheduled visits used in any analyses?
 
@@ -169,13 +178,9 @@ Yes.
 
 If date imputation was performed, were the same rules used across analysis datasets?
 
-No. Date imputation rules are specific to each dataset:
-
--   ADAE: for ASTDT, a missing day in AE.AESTDTC is imputed as '01'. If both month and day are missing, no imputation is performed.
--   ADSL: the exposure end date used to derive cumulative dose is imputed to the last possible date, limited by the end of study date, when EX.EXENDTC is missing or partial.
--   ADLBC and other ADSL dates: no imputation is performed.
-
-See define.xml for variable-level details.
+```{r}
+adrgOS::adrg_answer(checks, "date_imputation")
+```
 
 If imputation was performed specific to estimands, were there rules that were used in multiple analysis datasets?
 
@@ -215,7 +220,9 @@ There are no intermediate datasets.
 
 Are data for screen failures, including data for run-in screening (for example, SDTM values of ARMCD='SCRNFAIL', or 'NOTASSGN') included in ADaM datasets?
 
-No. SDTM DM contains 306 subjects, of whom 52 are screen failures (ARMCD = "Scrnfail"). These subjects are excluded, and ADSL contains the 254 randomized subjects.
+```{r}
+adrgOS::adrg_answer(checks, "screen_failures")
+```
 
 Are data taken from an ongoing study?
 
@@ -267,22 +274,24 @@ ADTTE contains one observation per parameter per subject. ADTTE is specifically 
 
 ## Conformance Inputs
 
-| **Content** | **Software Name and Version**  | **Version of Validation Rules** |
-|-------------|--------------------------------|---------------------------------|
-| Datasets    | Pinnacle 21 Community 4.0.2    | **To confirm** (not recorded)   |
-| Define-XML  | Pinnacle 21 Community 4.0.2    | **To confirm** (not recorded)   |
-
-: {tbl-colwidths="[20,40,40]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_conformance_inputs(study$conformance),
+  widths = c(20, 40, 40)
+)
+```
 
 Additional compliance evaluation information: the R-generated ADaM datasets were compared against the original CDISC pilot ADaM datasets, created in SAS, as a QC step. The findings and their explanations are provided in Appendix II, and common issues met during ADaM generation in Appendix III.
 
 ## Issues Summary
 
-| **Rule ID** | **Diagnostic Message** | **Severity** | **Dataset** | **Count (Issue Rate)** | **Explanation** |
-|---|---|---|---|---|---|
-| AD1012 | Secondary custom variable is present but its primary variable is not present | **To confirm** | ADSL | 1 (50.00%) | This is a sponsor extension to the ADaM model. The VISNUMEN \[End of Trt Visit (Vis 12 or Early Term.)\] variable is an integer variable which is not related to any character variable. |
-
-: {tbl-colwidths="[12,22,12,10,14,30]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_issues(study$paths$issues, study$issues),
+  widths = c(12, 22, 12, 10, 14, 30),
+  empty_rows = 1
+)
+```
 
 # Submission of Programs
 

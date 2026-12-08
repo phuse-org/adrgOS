@@ -5,6 +5,9 @@ paths:
   lockfile: "m5/datasets/rconsortiumpilot3/analysis/adam/programs/renv-lock.txt"
   define: "m5/datasets/rconsortiumpilot3/analysis/adam/datasets/define.xml"
   sdtm_define: "m5/datasets/rconsortiumpilot3/tabulations/sdtm/define.xml"
+  adam: "m5/datasets/rconsortiumpilot3/analysis/adam/datasets"
+  sdtm: "m5/datasets/rconsortiumpilot3/tabulations/sdtm"
+  issues: "adrg-issues.csv"
 
 programs:
   datasets: '^ad.*\.[rR]$'
@@ -28,6 +31,40 @@ datasets:
     purpose: "S"
   ADTTE:
     purpose: "S"
+
+# Answers given here replace the suggestions from adrgOS::adrg_checks(). The
+# other checked questions (arm_trtp, treatment_grouping, screen_failures) are
+# left unanswered, so the document shows the suggested answers for them.
+answers:
+  actarm_trta: >-
+    No. TRT01A is used, but it is assigned from TRT01P in `adsl.r`, not from
+    ACTARM. **To confirm:** the SDTM DM dataset contains 12 subjects for whom
+    ARM and ACTARM differ, so the earlier statement that all subjects received
+    the treatment to which they were randomized needs to be reviewed.
+  windowing: >-
+    Yes. In ADADAS, visits are assigned to analysis visits (AVISIT, AVISITN)
+    based on the date of the visit and the visit windows. The window applied is
+    recorded in AWRANGE, and ANL01FL identifies the record selected for analysis
+    within each window.
+  date_imputation: |
+    No. Date imputation rules are specific to each dataset:
+
+    -   ADAE: for ASTDT, a missing day in AE.AESTDTC is imputed as '01'. If both month and day are missing, no imputation is performed.
+    -   ADSL: the exposure end date used to derive cumulative dose is imputed to the last possible date, limited by the end of study date, when EX.EXENDTC is missing or partial.
+    -   ADLBC and other ADSL dates: no imputation is performed.
+
+    See define.xml for variable-level details.
+
+conformance:
+  datasets:
+    software: "Pinnacle 21 Community 4.0.2"
+    rules: "**To confirm** (not recorded)"
+  define:
+    software: "Pinnacle 21 Community 4.0.2"
+    rules: "**To confirm** (not recorded)"
+
+issues:
+  AD1012.ADSL: "This is a sponsor extension to the ADaM model. The VISNUMEN [End of Trt Visit (Vis 12 or Early Term.)] variable is an integer variable which is not related to any character variable."
 
 environment:
   os: "Linux. **To confirm:** the distribution and architecture are not recorded in the submission materials."

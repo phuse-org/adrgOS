@@ -1,0 +1,249 @@
+#' Suggested answers to the yes/no questions of the ADRG
+#'
+#' Checks the study's data and metadata for the questions in the ADRG template
+#' that they can answer, and returns a suggested answer with the evidence for
+#' each. The suggestions are for the author to confirm: they show what the files
+#' say, which is not always the whole answer.
+#'
+#' The questions checked are:
+#'
+#' | `id` | Section | Checked against |
+#' |---|---|---|
+#' | `arm_trtp` | 3.3 ARM versus TRTxxP | ADSL |
+#' | `actarm_trta` | 3.3 ACTARM versus TRTxxA | ADSL, and DM for ACTARM |
+#' | `treatment_grouping` | 3.3 Treatment grouping variables | define.xml |
+#' | `windowing` | 3.5 Windowing | define.xml |
+#' | `date_imputation` | 3.6 Date imputation | define.xml |
+#' | `screen_failures` | 5.1 Screen failures | DM and ADSL |
+#'
+#' A check whose inputs are missing gives no suggestion. For date imputation
+#' the files can show where imputation flags exist but not whether the rules
+#' are the same across datasets, so that check gives evidence without an
+#' answer.
+#'
+#' @param define Path to the define.xml of the analysis (ADaM) data.
+#' @param adam Folder that holds the analysis datasets (`adsl.xpt`).
+#' @param sdtm Folder that holds the tabulation datasets (`dm.xpt`).
+#' @param answers Named list of confirmed answers, keyed by `id`. A confirmed
+#'   answer replaces the suggestion.
+#'
+#' @return A data frame with one row per question and the columns `id`,
+#'   `section`, `question`, `answer` (`"Yes"`, `"No"`, `"Not applicable"` or
+#'   `NA`), `evidence`, `confirmed` (the text from `answers`, or `NA`) and
+#'   `prompt` (the text of the blank template).
+#' @export
+adrg_checks <- function(define = NULL, adam = NULL, sdtm = NULL, answers = list()) {
+  checks <- check_questions()
+  variables <- if (is.null(define)) NULL else extract_variable_info_from_define(define)
+  adsl <- read_dataset(adam, "adsl")
+  dm <- read_dataset(sdtm, "dm")
+
+  results <- list(
+    arm_trtp = check_arm_trtp(adsl),
+    actarm_trta = check_actarm_trta(adsl, dm),
+    treatment_grouping = check_treatment_grouping(variables),
+    windowing = check_windowing(variables),
+    date_imputation = check_date_imputation(variables),
+    screen_failures = check_screen_failures(adsl, dm)
+  )
+  checks$answer <- vapply(checks$id, function(id) results[[id]]$answer %||% NA_character_, character(1))
+  checks$evidence <- vapply(checks$id, function(id) results[[id]]$evidence %||% NA_character_, character(1))
+  checks$confirmed <- vapply(checks$id, function(id) as.character(answers[[id]] %||% NA_character_), character(1))
+  checks[, c("id", "section", "question", "answer", "evidence", "confirmed", "prompt")]
+}
+
+#' Print the answer to a yes/no question of the ADRG
+#'
+#' For use in a code chunk of the Quarto template, after a question. Prints the
+#' confirmed answer from `adrg.yml` when there is one. Otherwise prints the
+#' suggestion from [adrg_checks()], marked as a suggestion to confirm. With
+#' neither, prints the prompt of the blank template.
+#'
+#' @param checks The data frame returned by [adrg_checks()].
+#' @param id The `id` of the question.
+#'
+#' @return A character string of class `knit_asis`.
+#' @export
+adrg_answer <- function(checks, id) {
+  check <- checks[checks$id == id, , drop = FALSE]
+  if (nrow(check) != 1) {
+    stop("Unknown question id: ", id, call. = FALSE)
+  }
+  text <- if (!is.na(check$confirmed)) {
+    check$confirmed
+  } else if (!is.na(check$answer)) {
+    paste0("*Suggested answer, to confirm:* ", check$answer, ". ", check$evidence)
+  } else if (!is.na(check$evidence)) {
+    paste0(check$prompt, "\n\n*Evidence from the study files, to help answer:* ", check$evidence)
+  } else {
+    check$prompt
+  }
+  knitr::asis_output(paste0("\n", text, "\n"))
+}
+
+check_questions <- function() {
+  yes_no <- "\\<Yes/No\\> (insert additional text here)"
+  mapping <- "\\<Yes/No\\> (insert additional text here or a mapping table or a figure)"
+  data.frame(
+    id = c(
+      "arm_trtp", "actarm_trta", "treatment_grouping", "windowing",
+      "date_imputation", "screen_failures"
+    ),
+    section = c("3.3", "3.3", "3.3", "3.5", "3.6", "5.1"),
+    question = c(
+      "Are the values of ARM equivalent in meaning to values of TRTxxP?",
+      "If TRTxxA is used, then are the values of ACTARM equivalent in meaning to values of TRTxxA?",
+      "Are both planned and actual treatment grouping variables used in analysis?",
+      "Was windowing used in one or more analysis datasets?",
+      "If date imputation was performed, were the same rules used across analysis datasets?",
+      "Are data for screen failures, including data for run-in screening, included in ADaM datasets?"
+    ),
+    prompt = c(mapping, mapping, mapping, yes_no, yes_no, "\\<Yes/No\\> \\<insert additional text here\\>"),
+    stringsAsFactors = FALSE
+  )
+}
+
+read_dataset <- function(dir, name) {
+  if (is.null(dir)) {
+    return(NULL)
+  }
+  file <- list.files(dir, pattern = paste0("^", name, "\\.xpt$"), ignore.case = TRUE, full.names = TRUE)
+  if (!length(file)) {
+    return(NULL)
+  }
+  as.data.frame(haven::read_xpt(file[1]))
+}
+
+# Compares two treatment variables subject by subject.
+compare_treatments <- function(a, b, a_name, b_name) {
+  n <- length(a)
+  if (identical(as.character(a), as.character(b))) {
+    return(list(answer = "Yes", evidence = sprintf(
+      "%s and %s have the same value for all %d subjects in ADSL.", a_name, b_name, n
+    )))
+  }
+  pairs <- unique(data.frame(a = a, b = b, stringsAsFactors = FALSE))
+  if (!anyDuplicated(pairs$a) && !anyDuplicated(pairs$b)) {
+    return(list(answer = "Yes", evidence = sprintf(
+      "The values of %s and %s differ in text but map one to one for all %d subjects in ADSL.",
+      a_name, b_name, n
+    )))
+  }
+  counts <- table(a, b)
+  matched <- sum(apply(counts, 1, max))
+  list(answer = "No", evidence = sprintf(
+    "%s and %s do not correspond for %d of %d subjects in ADSL.", a_name, b_name, n - matched, n
+  ))
+}
+
+check_arm_trtp <- function(adsl) {
+  planned <- grep("^TRT[0-9]{2}P$", names(adsl), value = TRUE)
+  if (is.null(adsl) || !"ARM" %in% names(adsl) || !length(planned)) {
+    return(NULL)
+  }
+  if (length(planned) > 1) {
+    return(list(evidence = sprintf(
+      "ADSL has %d planned treatment variables (%s), so ARM cannot be compared with a single one.",
+      length(planned), paste(planned, collapse = ", ")
+    )))
+  }
+  compare_treatments(adsl$ARM, adsl[[planned]], "ARM", planned)
+}
+
+check_actarm_trta <- function(adsl, dm) {
+  if (is.null(adsl)) {
+    return(NULL)
+  }
+  actual <- grep("^TRT[0-9]{2}A$", names(adsl), value = TRUE)
+  if (!length(actual)) {
+    return(list(answer = "Not applicable", evidence = "ADSL has no actual treatment variable (TRTxxA)."))
+  }
+  if (length(actual) > 1) {
+    return(list(evidence = sprintf(
+      "ADSL has %d actual treatment variables (%s), so ACTARM cannot be compared with a single one.",
+      length(actual), paste(actual, collapse = ", ")
+    )))
+  }
+  source <- "ADSL"
+  actarm <- adsl$ACTARM
+  if (is.null(actarm)) {
+    if (is.null(dm) || !all(c("USUBJID", "ACTARM") %in% names(dm))) {
+      return(NULL)
+    }
+    source <- "DM"
+    actarm <- dm$ACTARM[match(adsl$USUBJID, dm$USUBJID)]
+  }
+  result <- compare_treatments(actarm, adsl[[actual]], paste0(source, ".ACTARM"), actual)
+  if (source == "DM") {
+    result$evidence <- paste(result$evidence, "ACTARM is not in ADSL and was taken from DM.")
+  }
+  result
+}
+
+variables_like <- function(variables, pattern) {
+  found <- variables[grepl(pattern, variables$Name), , drop = FALSE]
+  by_dataset <- tapply(found$Name, found$Dataset, function(x) paste(unique(x), collapse = ", "))
+  if (!length(by_dataset)) {
+    return("")
+  }
+  paste(sprintf("%s (%s)", names(by_dataset), by_dataset), collapse = "; ")
+}
+
+check_treatment_grouping <- function(variables) {
+  if (is.null(variables)) {
+    return(NULL)
+  }
+  found <- variables_like(variables, "^TRT([0-9]{2})?[PA]G[0-9]+N?$")
+  if (nzchar(found)) {
+    list(evidence = paste0("Treatment grouping variables are present in: ", found, "."))
+  } else {
+    list(answer = "No", evidence = "No treatment grouping variables (TRTxxPGy, TRTxxAGy, TRTPGy, TRTAGy) are present in the analysis datasets.")
+  }
+}
+
+check_windowing <- function(variables) {
+  if (is.null(variables)) {
+    return(NULL)
+  }
+  found <- variables_like(variables, "^AW(RANGE|TARGET|TDIFF|LO|HI|U)$")
+  if (nzchar(found)) {
+    list(answer = "Yes", evidence = paste0("Analysis window variables are present in: ", found, "."))
+  } else {
+    list(answer = "No", evidence = "No analysis window variables (AWRANGE, AWTARGET, AWTDIFF, AWLO, AWHI, AWU) are present in the analysis datasets.")
+  }
+}
+
+check_date_imputation <- function(variables) {
+  if (is.null(variables)) {
+    return(NULL)
+  }
+  found <- variables_like(variables, "(DTF|TMF)$")
+  if (nzchar(found)) {
+    list(evidence = paste0("Date or time imputation flag variables are present in: ", found, "."))
+  } else {
+    list(evidence = "No date or time imputation flag variables (--DTF, --TMF) are present in the analysis datasets. Imputation may still have been performed without a flag.")
+  }
+}
+
+check_screen_failures <- function(adsl, dm) {
+  if (is.null(adsl) || is.null(dm) || !"USUBJID" %in% names(dm)) {
+    return(NULL)
+  }
+  codes <- intersect(c("ARMCD", "ACTARMCD"), names(dm))
+  if (!length(codes)) {
+    return(NULL)
+  }
+  not_treated <- Reduce(`|`, lapply(codes, function(v) grepl("^(SCRNFAIL|NOTASSGN)$", dm[[v]], ignore.case = TRUE)))
+  in_adsl <- sum(dm$USUBJID[not_treated] %in% adsl$USUBJID)
+  summary <- sprintf(
+    "DM has %d subjects, of whom %d are screen failures or not assigned (%s of SCRNFAIL or NOTASSGN). ADSL has %d subjects",
+    nrow(dm), sum(not_treated), paste(codes, collapse = " or "), nrow(adsl)
+  )
+  if (sum(not_treated) == 0) {
+    list(answer = "No", evidence = paste0(summary, "."))
+  } else if (in_adsl == 0) {
+    list(answer = "No", evidence = paste0(summary, " and includes none of them."))
+  } else {
+    list(answer = "Yes", evidence = sprintf("%s and includes %d of them.", summary, in_adsl))
+  }
+}

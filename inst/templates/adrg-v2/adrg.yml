@@ -9,6 +9,9 @@ paths:
   lockfile:        # renv lockfile, e.g. renv.lock
   define:          # define.xml of the analysis (ADaM) data
   sdtm_define:     # define.xml of the tabulation (SDTM) data
+  adam:            # folder that holds the analysis datasets (adsl.xpt)
+  sdtm:            # folder that holds the tabulation datasets (dm.xpt)
+  issues:          # issue summary of the validation report (.csv or .xlsx)
 
 # File name patterns that identify the two kinds of program.
 programs:
@@ -32,6 +35,33 @@ standards:
 #     purpose: "E"       # E, S, I or a combination such as E/S
 #     primary: true      # also: baseline, other
 datasets:
+
+# Confirmed answers to the yes/no questions that adrgOS checks. Until an answer
+# is given here, the document shows the suggested answer marked "to confirm".
+# Keys: arm_trtp, actarm_trta, treatment_grouping, windowing, date_imputation,
+# screen_failures.
+#
+# answers:
+#   screen_failures: "No. Screen failures are not included in the analysis datasets."
+answers:
+
+# Software and validation rules used to check conformance, for Section 6.1.
+#
+# conformance:
+#   datasets:
+#     software: "Pinnacle 21 Community 4.0.2"
+#     rules: "ADaM-IG 1.1 (FDA)"
+#   define:
+#     software: "Pinnacle 21 Community 4.0.2"
+#     rules: "Define-XML 2.0"
+conformance:
+
+# Explanations of the conformance issues, for Section 6.2. Name an entry by rule
+# and dataset (AD1012.ADSL), or by rule alone to explain it in every dataset.
+#
+# issues:
+#   AD1012.ADSL: "This is a sponsor extension to the ADaM model."
+issues:
 
 # Software details for the table in Section 7 that are not in the lockfile.
 # The R version and the package management tool are read from the lockfile.

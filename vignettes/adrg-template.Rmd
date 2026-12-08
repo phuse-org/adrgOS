@@ -40,6 +40,49 @@ The content of the document is of three kinds:
   study's files and confirmed by the author.
 * **Hand-written text**, for everything that only the study team knows.
 
+## Where the hand-written text goes
+
+"Written by hand" means typed into `adrg.qmd`, the source of the document. It
+does not mean typed into the Word or PDF file. `adrg.qmd` holds the prompts of
+the template and the code chunks side by side:
+
+````markdown
+## Intermediate Datasets
+
+(insert your text here or indicate there are no intermediate datasets)
+
+## Analysis Datasets
+
+`r ''````{r}
+adrgOS::adrg_table(adrgOS::adrg_datasets(study$paths$define, study$datasets))
+```
+````
+
+The author replaces the prompt with the study's text and leaves the code chunk
+as it is. On render, Quarto runs the chunks, puts each table between the
+paragraphs around it, and writes one finished document.
+
+### Two ways to do the hand-written part
+
+adrgOS automates the tables and the checks; people write the rest. There are
+two places to do that writing, and a team can choose either.
+
+| | Write in `adrg.qmd` | Write in Word |
+|---|---|---|
+| How | Replace the prompts in `adrg.qmd`, render as often as needed | Render once with the tables filled, then complete the Word file |
+| Who it suits | Authors who work in R, Positron or RStudio | Authors and reviewers who work in Word |
+| When the study changes | Render again: tables update, text stays | Tables in the Word file do not update; copy the new table in by hand, or render again and redo the edits |
+| What `adrg_status()` sees | Everything | Only the generated tables and the answers, not the text written in Word |
+
+The steps below follow the first way, because it keeps the whole document
+reproducible. For the second way, do steps 1 to 4 so that the tables and
+answers are complete, render, and write the narrative in the Word file. The
+Word file is then the document of record, and `adrg.qmd` is no longer
+rendered over it.
+
+The two can be combined: write in `adrg.qmd` while the study is still
+changing, and move to Word for the last round of review and sign-off.
+
 ## Step 1: start a study
 
 `use_adrg_template()` copies the template, the settings file and the Word
@@ -227,15 +270,29 @@ A draft differs from the final document in two ways:
   adrgOS from the ADaM define.xml and `datasets:` in adrg.yml." Content with no
   note was written by hand.
 
-## Step 7: finish
+## Step 7: finalise
 
-Repeat steps 4 to 6 until the status has nothing open, then set `draft: false`
-and render the final document.
+The ADRG is final when nothing in it is left open:
+
+1.  Repeat steps 4 to 6 until `adrg_status()` reports nothing to do and nothing
+    to confirm.
+2.  Set `draft: false` in `adrg.yml`.
+3.  Render. The PDF that this render writes is the ADRG to submit.
+
+Keep `adrg.qmd` and `adrg.yml` under version control beside the study's
+programs: together with the study's files they reproduce the document.
 
 When a program, a package version or a dataset changes, render again: the
 generated tables follow the files, and the narrative and `adrg.yml` stay as
 they are. `adrg_status()` reports anything new that needs input, such as a
 dataset with no use recorded.
+
+### Finishing in Word
+
+A team that finishes in Word renders once at this point and makes its last
+edits there. After that, a change to the study means either updating the
+affected table in the Word file by hand, or rendering again and repeating the
+Word edits.
 
 ## What the status does not tell you
 

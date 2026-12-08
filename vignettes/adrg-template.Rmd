@@ -1,0 +1,251 @@
+---
+title: "Writing an ADRG from the Quarto template"
+vignette: >
+  %\VignetteIndexEntry{Writing an ADRG from the Quarto template}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+output:
+  rmarkdown::html_vignette:
+    toc: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(adrgOS)
+```
+
+This walkthrough follows a study from an empty folder to a finished Analysis
+Data Reviewer's Guide (ADRG), using the Quarto version of the PHUSE ADRG
+template v2.0 that ships with adrgOS.
+
+## How it fits together
+
+An ADRG written this way has three inputs:
+
+| Input | What it holds | Who maintains it |
+|---|---|---|
+| The study's files | Programs, renv lockfile, define.xml files, datasets, validation report | The study, as part of the submission |
+| `adrg.yml` | Where those files are, plus the facts that no file records | The ADRG author |
+| `adrg.qmd` | The template: headings, prompts and the code chunks that build the tables | The ADRG author, for the narrative |
+
+Rendering `adrg.qmd` with Quarto reads the other two and writes the ADRG as
+Word, PDF and HTML. The author edits only `adrg.yml`, for facts, and
+`adrg.qmd`, for narrative.
+
+The content of the document is of three kinds:
+
+* **Generated tables**, built from the study's files and completed from
+  `adrg.yml`.
+* **Suggested answers** to six of the yes/no questions, checked against the
+  study's files and confirmed by the author.
+* **Hand-written text**, for everything that only the study team knows.
+
+## Step 1: start a study
+
+`use_adrg_template()` copies the template, the settings file and the Word
+style file into a folder.
+
+```{r}
+study_dir <- file.path(tempdir(), "my-study")
+use_adrg_template(study_dir)
+list.files(study_dir)
+```
+
+Rendered as it is, this gives the blank ADRG template.
+
+## Step 2: ask what there is to do
+
+`adrg_status()` reads the document and its settings and lists each section's
+items as done, to confirm or to do.
+
+```{r}
+qmd <- file.path(study_dir, "adrg.qmd")
+status <- adrg_status(qmd)
+table(status$Type, status$Status)
+```
+
+Nothing is filled in yet, so almost everything is to do. Each row says what is
+needed to close it:
+
+```{r}
+knitr::kable(status[c(3, 5, 8, 15), ], row.names = FALSE)
+```
+
+Printing the status gives the same information as a list of the open items.
+
+## Step 3: point adrg.yml at the study's files
+
+The paths go under `paths:` in `adrg.yml`, relative to that file:
+
+```yaml
+paths:
+  programs: "m5/datasets/study/analysis/adam/programs"
+  lockfile: "m5/datasets/study/analysis/adam/programs/renv.lock"
+  define: "m5/datasets/study/analysis/adam/datasets/define.xml"
+  sdtm_define: "m5/datasets/study/tabulations/sdtm/define.xml"
+  adam: "m5/datasets/study/analysis/adam/datasets"
+  sdtm: "m5/datasets/study/tabulations/sdtm"
+  issues: "validation-issues.csv"
+```
+
+Each path feeds particular sections:
+
+| Path | Sections |
+|---|---|
+| `define`, `sdtm_define` | 1.3 standards and dictionaries, 3.2 core variables, 5.2 dataset inventory, and the checks for 3.3, 3.5 and 3.6 |
+| `programs` | 4.2 data dependencies, 7.1 dataset programs, 7.2 output programs, Appendix I packages |
+| `lockfile` | Section 7 software table, Appendix I packages |
+| `adam`, `sdtm` | The checks for 3.3 and 5.1 |
+| `issues` | 6.2 issues summary |
+
+A path that is not set leaves its tables as in the blank template, so the
+paths can be added as the files become available.
+
+For this walkthrough only the ADaM define.xml is set, to the one that ships
+with adrgOS (from the R Consortium Submission Pilot 3):
+
+```{r}
+define <- system.file("define.xml", package = "adrgOS")
+yml <- file.path(study_dir, "adrg.yml")
+yaml::write_yaml(list(paths = list(define = define)), yml)
+```
+
+The tables that depend on it can now be generated. These are the calls the
+template makes, for Section 3.2:
+
+```{r}
+knitr::kable(adrg_core_variables(define))
+```
+
+and for Section 5.2:
+
+```{r}
+knitr::kable(adrg_datasets(define))
+```
+
+The checks give a suggested answer where the files can answer the question:
+
+```{r}
+checks <- adrg_checks(define)
+knitr::kable(checks[checks$id == "windowing", c("section", "question", "answer", "evidence")], row.names = FALSE)
+```
+
+In the rendered document this appears under the question as "Suggested answer,
+to confirm: Yes." followed by the evidence.
+
+## Step 4: add the facts that no file records
+
+The status now shows what the files could not supply:
+
+```{r}
+status <- adrg_status(qmd)
+open <- status[status$Type != "Hand-written" & grepl("^(3\\.2|3\\.5|5\\.2)", status$Section), ]
+knitr::kable(open, row.names = FALSE)
+```
+
+The define.xml gives each dataset's label and class but not what the dataset
+is used for, and the answer on windowing is waiting for confirmation. Both are
+closed in `adrg.yml`:
+
+```yaml
+datasets:
+  ADADAS:
+    purpose: "E"
+    primary: true
+  ADLBC:
+    purpose: "S"
+  ADTTE:
+    purpose: "S"
+  ADAE:
+    purpose: "S"
+
+answers:
+  windowing: "Yes. Visits in ADADAS are assigned to analysis visits by window."
+```
+
+```{r, include=FALSE}
+yaml::write_yaml(list(
+  paths = list(define = define),
+  datasets = list(
+    ADADAS = list(purpose = "E", primary = TRUE), ADLBC = list(purpose = "S"),
+    ADTTE = list(purpose = "S"), ADAE = list(purpose = "S")
+  ),
+  answers = list(windowing = "Yes. Visits in ADADAS are assigned to analysis visits by window.")
+), yml)
+```
+
+```{r}
+status <- adrg_status(qmd)
+open <- status[status$Type != "Hand-written" & grepl("^(3\\.2|3\\.5|5\\.2)", status$Section), ]
+knitr::kable(open, row.names = FALSE)
+```
+
+The comments in `adrg.yml` describe every entry: `standards`, `datasets`,
+`answers`, `conformance`, `issues`, `environment`, `outputs` and `packages`.
+
+## Step 5: write the narrative
+
+In `adrg.qmd`, replace each prompt with the study's text. A section such as
+
+```markdown
+## Intermediate Datasets
+
+(insert your text here or indicate there are no intermediate datasets)
+```
+
+becomes
+
+```markdown
+## Intermediate Datasets
+
+No intermediate datasets were created.
+```
+
+The status counts the prompts that remain in each section. Where a point is
+still open, write "To confirm" in the text or in `adrg.yml`: the status
+reports the item as to confirm until those words are removed.
+
+The section that describes each dataset under 5.2 needs the identifier `sec-`
+followed by the dataset name in lower case, for example
+`### ADSL - Subject-Level Analysis Dataset {#sec-adsl}`, so that the inventory
+table links to it.
+
+## Step 6: review a draft
+
+Set `draft: true` in `adrg.yml` and render:
+
+```
+quarto render adrg.qmd
+```
+
+A draft differs from the final document in two ways:
+
+* It starts with a section, "Draft: Completion Status", that holds the result
+  of `adrg_status()`.
+* Each generated table and confirmed answer is followed by a note in square
+  brackets that says where it comes from, such as "Draft note: generated by
+  adrgOS from the ADaM define.xml and `datasets:` in adrg.yml." Content with no
+  note was written by hand.
+
+## Step 7: finish
+
+Repeat steps 4 to 6 until the status has nothing open, then set `draft: false`
+and render the final document.
+
+When a program, a package version or a dataset changes, render again: the
+generated tables follow the files, and the narrative and `adrg.yml` stay as
+they are. `adrg_status()` reports anything new that needs input, such as a
+dataset with no use recorded.
+
+## What the status does not tell you
+
+The status shows what remains to be filled in. It does not judge whether what
+has been written is correct or sufficient, and a suggested answer reports only
+what the files show. The author remains responsible for the content of the
+ADRG.
+
+## A worked example
+
+The adrgOS repository holds a complete example for the R Consortium Submission
+Pilot 3 in `dev/pilot3`: `adrg.yml` and `adrg-v2.qmd` are the result of steps
+3 to 5 for that study.

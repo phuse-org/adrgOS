@@ -32,6 +32,16 @@ adrgOS::adrg_status("my-study/adrg/adrg.qmd")    # list what is left to do
 Set the paths to the study's files in `adrg.yml`, write the narrative in
 `adrg.qmd`, and render with `quarto render adrg.qmd`.
 
+To get a prefilled Word document to finish in Word instead, one call is enough:
+
+``` r
+adrgOS::adrg_prefill(
+  "adrg.docx",
+  programs = "programs", lockfile = "renv.lock", define = "define/define.xml",
+  adam = "datasets/adam", sdtm = "datasets/sdtm", issues = "p21-report.xlsx"
+)
+```
+
 The vignette `vignette("adrg-template", package = "adrgOS")` walks through the
 steps. `inst/templates/adrg-v2/README.md` is the reference for the template
 itself, and `dev/pilot3` holds a worked example for the R Consortium

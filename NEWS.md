@@ -15,5 +15,7 @@
 * The table functions read more kinds of study: uvr lockfiles, Parquet
   datasets, a single define.xml for tabulation and analysis data, Define-XML
   2.1 standards, programs in subfolders, and Pinnacle 21 Excel reports.
+* Added `adrg_prefill()`, which writes a prefilled ADRG as a Word document in
+  one call, to be completed in Word.
 * Added the vignette "Writing an ADRG from the Quarto template".
 * Initial R package.

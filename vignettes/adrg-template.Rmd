@@ -74,11 +74,30 @@ two places to do that writing, and a team can choose either.
 | When the study changes | Render again: tables update, text stays | Tables in the Word file do not update; copy the new table in by hand, or render again and redo the edits |
 | What `adrg_status()` sees | Everything | Only the generated tables and the answers, not the text written in Word |
 
-The steps below follow the first way, because it keeps the whole document
-reproducible. For the second way, do steps 1 to 4 so that the tables and
-answers are complete, render, and write the narrative in the Word file. The
-Word file is then the document of record, and `adrg.qmd` is no longer
-rendered over it.
+For the second way, `adrg_prefill()` writes the prefilled Word document in one
+call, from the paths to the study's files:
+
+```r
+adrg_prefill(
+  "adrg.docx",
+  programs = "programs", lockfile = "renv.lock", define = "define/define.xml",
+  adam = "datasets/adam", sdtm = "datasets/sdtm", issues = "p21-report.xlsx"
+)
+#> Prefilled ADRG written to adrg.docx
+#>   10 of 10 tables filled from the study's files (3 complete)
+#>   4 of 6 checked questions have a suggested answer
+#>   The other sections keep the template prompts, to complete in the document.
+```
+
+The tables are filled, the checked questions carry a suggested answer, and
+every other section keeps the prompt of the template. The author completes the
+document in Word, which is then the document of record. Facts that no file
+records, such as what each dataset is used for, can be given through
+`settings` so that they are in the tables from the start, or typed into the
+Word tables.
+
+The steps below follow the first way, which keeps the whole document
+reproducible.
 
 The two can be combined: write in `adrg.qmd` while the study is still
 changing, and move to Word for the last round of review and sign-off.

@@ -66,6 +66,15 @@ For 6.2, export the issue summary of the validation report to CSV, or point to
 the Excel report (this needs the readxl package). Columns are matched by name;
 see `?adrg_issues`.
 
+## A prefilled Word document
+
+`adrgOS::adrg_prefill("adrg.docx", programs = ..., lockfile = ..., define = ...)`
+writes the ADRG as a Word document in one call, with the tables filled, the
+checked questions answered with a suggestion, and the template prompts left in
+every other section. Use it when the ADRG is to be completed in Word. The
+steps above are for writing in `adrg.qmd`, which keeps the document
+reproducible when the study changes.
+
 ## What is left to do
 
 The document mixes three kinds of content: tables generated from the study's

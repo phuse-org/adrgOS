@@ -1,17 +1,37 @@
 # Study settings for the ADRG template.
 #
 # With no paths set, adrg.qmd renders as the blank ADRG template.
-# Set the paths to fill the tables in Section 7 and Appendix I from the study's
-# programs and renv lockfile. Paths are relative to this file.
+# Set the paths to fill the tables from the study's programs, renv lockfile and
+# define.xml files. Paths are relative to this file.
 
 paths:
   programs:        # folder that holds the analysis programs
   lockfile:        # renv lockfile, e.g. renv.lock
+  define:          # define.xml of the analysis (ADaM) data
+  sdtm_define:     # define.xml of the tabulation (SDTM) data
 
 # File name patterns that identify the two kinds of program.
 programs:
   datasets: '^ad.*\.[rR]$'
   outputs: '^tlf.*\.[rR]$'
+
+# Standards and dictionaries for Section 1.3 that are not in the define.xml
+# files, or that should replace what is read from them. Keys: sdtm, sdtm_ct,
+# adam, adam_ct, define, taug, medications, medical_events, other.
+#
+# standards:
+#   sdtm_ct: "CDISC SDTM Controlled Terminology, 2022-12-16"
+#   taug: "Not applicable"
+standards:
+
+# What each analysis dataset is used for, for Section 5.2. The datasets, labels
+# and classes are read from the define.xml.
+#
+# datasets:
+#   ADADAS:
+#     purpose: "E"       # E, S, I or a combination such as E/S
+#     primary: true      # also: baseline, other
+datasets:
 
 # Software details for the table in Section 7 that are not in the lockfile.
 # The R version and the package management tool are read from the lockfile.

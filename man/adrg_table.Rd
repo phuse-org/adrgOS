@@ -4,7 +4,13 @@
 \alias{adrg_table}
 \title{Print a data frame as an ADRG template table}
 \usage{
-adrg_table(data, widths = NULL, empty_rows = 1, header = TRUE)
+adrg_table(
+  data,
+  widths = NULL,
+  empty_rows = 1,
+  header = TRUE,
+  empty_text = NULL
+)
 }
 \arguments{
 \item{data}{A data frame whose column names are the table headers.}
@@ -17,6 +23,9 @@ widths to the output format.}
 \item{header}{Whether to print the column names as a header row. With
 \code{FALSE} the header row is left empty and the first column is shown in bold,
 as in the software table of Section 7.}
+
+\item{empty_text}{Text to print in place of the table when \code{data} has no
+rows. \code{NULL} prints the empty table.}
 }
 \value{
 A character string of class \code{knit_asis}, which knitr writes into the
@@ -27,6 +36,10 @@ Turns a data frame into a table in the style of the ADRG template, for use in
 a code chunk of the Quarto template. A data frame with no rows is printed as
 the empty table of the blank template, so the same chunk serves both the
 blank template and a study's ADRG.
+}
+\details{
+A cell can hold more than one paragraph: separate them with a blank line
+(\code{"Initial:\\n\\nFinal:"}).
 }
 \examples{
 adrg_table(data.frame(`Program Name` = "adsl.r", Output = "adsl.xpt", check.names = FALSE))

@@ -3,10 +3,31 @@
 paths:
   programs: "m5/datasets/rconsortiumpilot3/analysis/adam/programs"
   lockfile: "m5/datasets/rconsortiumpilot3/analysis/adam/programs/renv-lock.txt"
+  define: "m5/datasets/rconsortiumpilot3/analysis/adam/datasets/define.xml"
+  sdtm_define: "m5/datasets/rconsortiumpilot3/tabulations/sdtm/define.xml"
 
 programs:
   datasets: '^ad.*\.[rR]$'
   outputs: '^tlf.*\.[rR]$'
+
+standards:
+  sdtm: "SDTM Implementation Guide Version 3.1.2; SDTM Version 1.2"
+  sdtm_ct: "CDISC SDTM Controlled Terminology, 2022-12-16"
+  adam: "ADaM-IG v1.1; ADaM v2.1"
+  adam_ct: "CDISC ADaM Controlled Terminology, 2022-06-24"
+  taug: "Not applicable"
+  other: "None"
+
+datasets:
+  ADADAS:
+    purpose: "E"
+    primary: true
+  ADAE:
+    purpose: "S"
+  ADLBC:
+    purpose: "S"
+  ADTTE:
+    purpose: "S"
 
 environment:
   os: "Linux. **To confirm:** the distribution and architecture are not recorded in the submission materials."

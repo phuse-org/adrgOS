@@ -16,23 +16,31 @@ adrgOS::use_adrg_template("path/to/study/adrg")
 
 This copies `adrg.qmd`, `adrg.yml` and `reference.docx` into the study folder.
 
-1.  Edit `adrg.yml`: set the paths to the study's programs folder and renv
-    lockfile, and add the details that are not in those files (operating system,
-    output numbers and titles, package descriptions).
+1.  Edit `adrg.yml`: set the paths to the study's programs folder, renv lockfile
+    and define.xml files, and add the details that are not in those files.
 2.  Write the narrative in `adrg.qmd`, in place of the prompts.
 3.  Render with `quarto render adrg.qmd`.
 
-These tables are generated from the programs and the lockfile:
+These tables are generated from the study's files:
 
-| Table                                  | Function                  | From the files                          | From `adrg.yml`                        |
-|----------------------------------------|---------------------------|-----------------------------------------|----------------------------------------|
-| Section 7 software table               | `adrg_environment()`      | R version, package management tool      | Operating system, other software       |
-| 7.1 Analysis Dataset Programs          | `adrg_dataset_programs()` | Programs, output datasets, packages     |                                        |
-| 7.2 Analysis Output Programs           | `adrg_output_programs()`  | Programs, input datasets                | Output numbers and titles              |
-| Appendix I Packages Submitted          | `adrg_packages()`         | Packages, versions, dependencies, class | Descriptions, packages not in lockfile |
+| Table                             | Function                   | From the files                                     | From `adrg.yml`                        |
+|-----------------------------------|----------------------------|----------------------------------------------------|----------------------------------------|
+| 1.3 Standards and dictionaries    | `adrg_standards()`         | Standards, Define-XML version, dictionaries        | Anything the define.xml does not list  |
+| 3.2 Core variables                | `adrg_core_variables()`    | ADSL variables found in most datasets, with labels |                                        |
+| 4.2 Data dependencies             | `adrg_data_dependencies()` | Analysis datasets each program reads               |                                        |
+| 5.2 Analysis datasets             | `adrg_datasets()`          | Datasets, labels, classes                          | Efficacy/safety, baseline, primary     |
+| Section 7 software table          | `adrg_environment()`       | R version, package management tool                 | Operating system, other software       |
+| 7.1 Analysis dataset programs     | `adrg_dataset_programs()`  | Programs, output datasets, packages                |                                        |
+| 7.2 Analysis output programs      | `adrg_output_programs()`   | Programs, input datasets                           | Output numbers and titles              |
+| Appendix I Packages submitted     | `adrg_packages()`          | Packages, versions, dependencies, classification   | Descriptions, packages not in lockfile |
+
+Controlled terminology versions are read from Define-XML 2.1 files; Define-XML
+2.0 does not record them, so give them in `adrg.yml`.
 
 With no paths set in `adrg.yml`, the document renders as the blank template.
-The other tables are still filled in by hand.
+The remaining tables and all narrative are filled in by hand. The section for
+each dataset under 5.2 needs the identifier `sec-` plus the dataset name in
+lower case, for example `{#sec-adsl}`, so that the inventory table links to it.
 
 ## Files
 
@@ -98,5 +106,3 @@ Two changes follow from the move to Quarto:
     template, where it is looked up from the title page. In the rendered docx it
     is fixed text, so replace the protocol number in the header in Word after
     rendering.
--   The Standards and Dictionary Inventory table (1.3) is written as a grid table
-    so that "Initial:" and "Final:" sit on separate lines in every output format.

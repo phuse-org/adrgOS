@@ -172,6 +172,42 @@ adrg_output_programs <- function(programs_dir = NULL, pattern = "^tlf.*\\.[rR]$"
   )
 }
 
+#' Data dependencies between analysis datasets (ADRG Section 4.2)
+#'
+#' Builds the table for Section 4.2 of the ADRG: for each analysis dataset, the
+#' other analysis datasets its program reads. A dataset that reads no other
+#' analysis dataset is left out.
+#'
+#' The dependencies are found in the programs (see [adrg_program_inputs()]). As
+#' in [adrg_dataset_programs()], each program is taken to create the dataset it
+#' is named after.
+#'
+#' @param programs_dir Folder that holds the programs. `NULL` gives an empty
+#'   table.
+#' @param pattern Regular expression that identifies analysis dataset programs
+#'   by file name.
+#'
+#' @return A data frame with the columns `Analysis Dataset` and
+#'   `Dependent on Following Analysis Datasets`.
+#' @export
+adrg_data_dependencies <- function(programs_dir = NULL, pattern = "^ad.*\\.[rR]$") {
+  files <- program_files(programs_dir, pattern)
+  datasets <- toupper(tools::file_path_sans_ext(basename(files)))
+
+  depends <- vapply(seq_along(files), function(i) {
+    inputs <- adrg_program_inputs(files[i])
+    paste(inputs[inputs %in% setdiff(datasets, datasets[i])], collapse = ", ")
+  }, character(1))
+
+  keep <- nzchar(depends)
+  data.frame(
+    `Analysis Dataset` = datasets[keep],
+    `Dependent on Following Analysis Datasets` = depends[keep],
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+}
+
 program_files <- function(programs_dir, pattern) {
   if (is.null(programs_dir)) {
     return(character())

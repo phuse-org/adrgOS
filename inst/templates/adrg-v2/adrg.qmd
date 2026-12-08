@@ -61,29 +61,12 @@ Standard industry acronyms and their expansions are provided in the Standard Acr
 
 ## Study Data Standards and Dictionary Inventory
 
-+-------------------------------+-----------------------------------------------+
-| **Standard or Dictionary**    | **Versions Used**                             |
-+===============================+===============================================+
-| SDTM                          |                                               |
-+-------------------------------+-----------------------------------------------+
-| SDTM Controlled Terminology   |                                               |
-+-------------------------------+-----------------------------------------------+
-| ADaM                          |                                               |
-+-------------------------------+-----------------------------------------------+
-| ADaM Controlled Terminology   |                                               |
-+-------------------------------+-----------------------------------------------+
-| Data Definitions              |                                               |
-+-------------------------------+-----------------------------------------------+
-| TAUG (if applicable)          |                                               |
-+-------------------------------+-----------------------------------------------+
-| Medications Dictionary        |                                               |
-+-------------------------------+-----------------------------------------------+
-| Medical Events Dictionary     | Initial:                                      |
-|                               |                                               |
-|                               | Final:                                        |
-+-------------------------------+-----------------------------------------------+
-| Other standards (optional)    |                                               |
-+-------------------------------+-----------------------------------------------+
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_standards(study$paths$define, study$paths$sdtm_define, study$standards),
+  widths = c(40, 60)
+)
+```
 
 ## Source Data Used for Analysis Dataset Creation
 
@@ -121,14 +104,12 @@ Protocol Versions:
 
 Core variables are those that are represented across all/most analysis datasets.
 
-| **Variable Name** | **Variable Description**                |
-|-------------------|-----------------------------------------|
-| STUDYID           | Study identifier used for this protocol |
-| USUBJID           | Unique subject identifier               |
-| ESTzz\*FL         | Estimand zz Population Flag             |
-|                   |                                         |
-
-: {tbl-colwidths="[30,70]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_core_variables(study$paths$define),
+  widths = c(30, 70)
+)
+```
 
 ## Treatment Variables
 
@@ -202,7 +183,13 @@ Is adjudication data present in the analysis data?
 
 ## Data Dependencies
 
-(insert your text here or indicate there are no data dependencies)
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_data_dependencies(study$paths$programs, study$programs$datasets),
+  widths = c(35, 65),
+  empty_text = "(insert your text here or indicate there are no data dependencies)"
+)
+```
 
 ## Intermediate Datasets
 
@@ -248,13 +235,12 @@ Is there any additional information regarding implementation of estimands framew
 
 ## Analysis Datasets
 
-| **Dataset - Dataset Label** | **Class** | **Efficacy (E) / Safety (S) / Immunogenicity (I)** | **Baseline or other participant characteristics** | **Other** | **Primary Objective** |
-|---|---|:---:|:---:|:---:|:---:|
-| [ADSL](#sec-adsl) - Subject Level Analysis Dataset | ADSL | | X | | X |
-| [ADICE](#sec-adice) - Intercurrent Events Analysis Dataset | OCCDS | E/S | | | X |
-| | | | | | |
-
-: {tbl-colwidths="[30,12,18,16,10,14]"}
+```{r}
+adrgOS::adrg_table(
+  adrgOS::adrg_datasets(study$paths$define, study$datasets),
+  widths = c(26, 10, 21, 19, 10, 14)
+)
+```
 
 ### ADSL - Subject Level Analysis Dataset {#sec-adsl}
 

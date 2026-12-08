@@ -78,7 +78,15 @@ adrg_answer <- function(checks, id) {
   } else {
     check$prompt
   }
-  knitr::asis_output(paste0("\n", text, "\n"))
+  note <- if (!is.na(check$confirmed)) {
+    draft_note(paste0(
+      "answer confirmed in adrg.yml.",
+      if (!is.na(check$answer)) paste0(" The study files suggest: ", check$answer, ".")
+    ))
+  } else {
+    ""
+  }
+  knitr::asis_output(paste0("\n", text, "\n", note))
 }
 
 check_questions <- function() {

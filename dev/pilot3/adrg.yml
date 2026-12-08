@@ -13,6 +13,9 @@ programs:
   datasets: '^ad.*\.[rR]$'
   outputs: '^tlf.*\.[rR]$'
 
+# Set to true to render with the completion status and notes on generated content.
+draft: false
+
 standards:
   sdtm: "SDTM Implementation Guide Version 3.1.2; SDTM Version 1.2"
   sdtm_ct: "CDISC SDTM Controlled Terminology, 2022-12-16"

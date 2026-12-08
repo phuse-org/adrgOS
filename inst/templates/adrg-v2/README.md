@@ -52,6 +52,32 @@ For 6.2, export the issue summary of the validation report to CSV, or point to
 the Excel report (this needs the readxl package). Columns are matched by name;
 see `?adrg_issues`.
 
+## What is left to do
+
+The document mixes three kinds of content: tables generated from the study's
+files, answers suggested by the checks, and text written by hand.
+`adrg_status()` lists every section by kind and says what is still open:
+
+``` r
+adrgOS::adrg_status("adrg.qmd")
+#> ADRG completion: 48 done, 10 to confirm, 0 to do
+```
+
+| Status     | Generated table                         | Suggested answer                    | Hand-written text                  |
+|------------|-----------------------------------------|-------------------------------------|------------------------------------|
+| To do      | A path is not set, or cells are empty   | No answer and no suggestion         | Template prompts or empty rows remain |
+| To confirm | A cell contains "To confirm"            | Suggested, not yet in `answers:`    | The text contains "To confirm"     |
+| Done       | Complete                                | Answered in `adrg.yml`              | No prompts remain                  |
+
+Write "To confirm" anywhere in the text or in `adrg.yml` to mark an open point;
+the status finds it. The status shows what remains to be filled in. It does not
+judge whether what has been written is correct.
+
+Set `draft: true` in `adrg.yml` to render a draft: the document then starts
+with the completion status, and a note in square brackets follows each
+generated table and confirmed answer, saying where it comes from. Set it back
+to `false` for the final document.
+
 With no paths set in `adrg.yml`, the document renders as the blank template.
 The remaining tables and all narrative are filled in by hand. The section for
 each dataset under 5.2 needs the identifier `sec-` plus the dataset name in

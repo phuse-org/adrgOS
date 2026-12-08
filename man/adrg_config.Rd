@@ -23,4 +23,7 @@ from them. Paths in the file are taken relative to the file itself.
 \details{
 When the file does not exist, or names no paths, the template renders as the
 blank ADRG template.
+
+\code{draft: true} in the file turns on draft mode for the document being
+rendered: see \code{\link[=adrg_draft_report]{adrg_draft_report()}}.
 }

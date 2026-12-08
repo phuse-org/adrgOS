@@ -40,6 +40,11 @@ programs <- paste(c(study$programs$datasets, study$programs$outputs), collapse =
 checks <- adrgOS::adrg_checks(study$paths$define, study$paths$adam, study$paths$sdtm, study$answers)
 ```
 
+```{r}
+# Completion status, printed only when adrg.yml has draft: true.
+adrgOS::adrg_draft_report(study)
+```
+
 # Introduction
 
 ## Purpose

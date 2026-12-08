@@ -13,6 +13,10 @@ paths:
   sdtm:            # folder that holds the tabulation datasets (dm.xpt)
   issues:          # issue summary of the validation report (.csv or .xlsx)
 
+# Draft mode: the rendered document starts with the completion status and marks
+# the content that adrgOS generated. Set to false for the final document.
+draft: false
+
 # File name patterns that identify the two kinds of program.
 programs:
   datasets: '^ad.*\.[rR]$'

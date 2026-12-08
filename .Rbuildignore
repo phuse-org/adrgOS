@@ -15,3 +15,4 @@
 ^adrgOS.*\.tgz$
 ^doc$
 ^Meta$
+^TODO\.md$

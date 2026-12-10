@@ -167,7 +167,22 @@ read_dataset <- function(dir, name) {
     rds = readRDS(file),
     parquet = arrow::read_parquet(file)
   )
-  as.data.frame(data)
+  data <- as.data.frame(data)
+  data[] <- lapply(data, as_utf8)
+  data
+}
+
+# Text that is not valid UTF-8 is taken as Windows-1252, the encoding in which
+# SAS transport files are often written (for example 0x92 for an apostrophe).
+as_utf8 <- function(x) {
+  if (!is.character(x)) {
+    return(x)
+  }
+  bad <- !is.na(x) & !validUTF8(x)
+  if (any(bad)) {
+    x[bad] <- iconv(x[bad], from = "windows-1252", to = "UTF-8", sub = "?")
+  }
+  x
 }
 
 # Compares two treatment variables subject by subject.

@@ -180,3 +180,12 @@ test_that("adrg_status reports the protocol and the dataset sections", {
   expect_equal(status_of_item("Protocol number, title and versions"), "Done")
   expect_equal(status_of_item("Sections that describe each dataset"), "Done")
 })
+
+test_that("text in Windows-1252 is read as UTF-8", {
+  sdtm <- withr::local_tempdir()
+  title <- paste0("Mild to Moderate Alzheimer", rawToChar(as.raw(0x92)), "s Disease")
+  saveRDS(data.frame(TSPARMCD = "TITLE", TSVAL = title), file.path(sdtm, "ts.rds"))
+  values <- attr(adrg_protocol(sdtm = sdtm), "values")
+  expect_equal(values$title, "Mild to Moderate Alzheimer’s Disease")
+  expect_true(validUTF8(values$title))
+})

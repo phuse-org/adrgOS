@@ -16,10 +16,9 @@ Tested on 2026-12-08 by installing from GitHub into a clean library.
 
 - [x] **View the completion guideline.** `adrg_guideline()` writes it as
       Word, PDF or HTML.
-- [ ] **Get started in the README.** Four commands: install, view the
-      guideline, view the blank template, create the study's ADRG. Say that
-      Quarto is required, and that `readxl` (Excel validation report) and
-      `arrow` (parquet datasets) are optional installs.
+- [x] **Get started in the README.** Install, view the guideline, view the
+      blank template, create the study's ADRG; Quarto required, `readxl` and
+      `arrow` optional.
 - [ ] **Author details in `DESCRIPTION`.** Still the placeholder "First Last".
 - [ ] **Pull request to `main`.** Until it is merged, a plain
       `install_github("phuse-org/adrgOS")` gives none of this, and the pkgdown

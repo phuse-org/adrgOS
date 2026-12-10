@@ -19,7 +19,7 @@ Tested on 2026-12-08 by installing from GitHub into a clean library.
 - [x] **Get started in the README.** Install, view the guideline, view the
       blank template, create the study's ADRG; Quarto required, `readxl` and
       `arrow` optional.
-- [ ] **Author details in `DESCRIPTION`.** Still the placeholder "First Last".
+- [x] **Author details in `DESCRIPTION`.** Lovemore Gakava, author and maintainer.
 - [ ] **Pull request to `main`.** Until it is merged, a plain
       `install_github("phuse-org/adrgOS")` gives none of this, and the pkgdown
       site does not show the vignette. `install_github()` does not install

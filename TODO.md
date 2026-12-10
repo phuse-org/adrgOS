@@ -26,7 +26,14 @@ Tested on 2026-12-08 by installing from GitHub into a clean library.
       vignettes by default, so the site is where users will read the
       walkthrough.
 
+- [x] **App for option B.** `adrg_app()`: forms for `adrg.yml`, the status,
+      rendering; lookups on ClinicalTrials.gov and CRAN.
+
 ## To raise with the team in the pull request
+
+- The app adds shiny and bslib to Suggests, and two network lookups
+  (ClinicalTrials.gov, crandb.r-pkg.org) that send only an NCT number or
+  package names and versions.
 
 - `list_adam_pgms()` and `list_r_packages()` are deprecated in favour of
   `adrg_dataset_programs()` and `adrg_packages()`. `list_adam_pgms()` also
@@ -40,4 +47,7 @@ Tested on 2026-12-08 by installing from GitHub into a clean library.
   input of a program (Sections 1.4, 4.2 and 7.2).
 - Package titles come from the installed packages when the lockfile does not
   record them, so they can differ from the locked version.
+  `adrg_cran_titles()` reads them at the locked version, but only on request.
+- Saving `answers:` and other entries with multi-line text writes the entry
+  again in a plain style: the content is kept, `>-` folding is not.
 - The estimand questions of Sections 3.6 and 5.1 are answered by hand.

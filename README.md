@@ -65,6 +65,20 @@ adrgOS::adrg_status("my-study/adrg/adrg.qmd")    # list what is left to do
 Set the paths to the study’s files in `adrg.yml`, write the narrative in
 `adrg.qmd`, and render with `quarto render adrg.qmd`.
 
+Or fill `adrg.yml` in the browser, with the completion status beside it:
+
+``` r
+install.packages(c("shiny", "bslib"))
+adrgOS::adrg_app("my-study/adrg")
+```
+
+The app has a form for each part of `adrg.yml`: the study’s files, what
+each dataset is used for, the answers to the checked questions, the
+estimands, the protocol, the output programs and packages, and
+conformance. It can look up the protocol on ClinicalTrials.gov and the
+package titles on CRAN, and renders the draft or final ADRG. The
+narrative is still written in `adrg.qmd`.
+
 ## Learn more
 
 - The walkthrough [Writing an ADRG from the Quarto

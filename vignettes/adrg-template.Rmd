@@ -109,6 +109,20 @@ reproducible.
 The two can be combined: write in `adrg.qmd` while the study is still
 changing, and move to Word for the last round of review and sign-off.
 
+## Working in the app
+
+Steps 1 to 4 and 6 to 7 can also be done in the browser:
+
+```{r, eval = FALSE}
+adrg_app("my-study/adrg")
+```
+
+The app starts the ADRG from the template when the folder has none, shows the
+completion status of Step 2, has a form for each part of `adrg.yml` (Steps 3
+and 4), and renders a draft or the final document. The forms save to
+`adrg.yml` and keep its comments, so the file can still be edited by hand.
+Step 5, the narrative, is written in `adrg.qmd` as below.
+
 ## Step 1: start a study
 
 `use_adrg_template()` copies the template, the settings file and the Word

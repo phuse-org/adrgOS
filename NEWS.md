@@ -15,6 +15,17 @@
 * The table functions read more kinds of study: uvr lockfiles, Parquet
   datasets, a single define.xml for tabulation and analysis data, Define-XML
   2.1 standards, programs in subfolders, and Pinnacle 21 Excel reports.
+* Added `adrg_app()`, a Shiny app for completing an ADRG written from the Quarto
+  template: it shows the completion status, has a form for each part of
+  `adrg.yml`, and renders the draft or final ADRG. It needs the shiny and bslib
+  packages.
+* Added `adrg_update_config()`, which writes entries of `adrg.yml` and keeps its
+  comments.
+* Added `adrg_trial()`, which reads the protocol number and title of a study
+  from ClinicalTrials.gov, and `adrg_cran_titles()`, which reads the titles of
+  packages at their locked versions from CRAN.
+* Text in datasets that is not valid UTF-8 is read as Windows-1252, as SAS
+  transport files often are. Before, such text stopped Section 2.1.
 * Added `adrg_guideline()`, which writes the PHUSE completion guideline for R
   submissions as Word, PDF or HTML.
 * Added `adrg_prefill()`, which writes a prefilled ADRG as a Word document in

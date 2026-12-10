@@ -1,6 +1,3 @@
-quarto_path <- function() {
-  tryCatch(find_quarto(), error = function(e) "")
-}
 
 test_that("adrg_prefill checks its arguments before rendering", {
   expect_error(adrg_prefill("adrg.txt"), "must end in")

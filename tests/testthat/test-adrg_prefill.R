@@ -7,9 +7,10 @@ test_that("adrg_prefill checks its arguments before rendering", {
   existing <- withr::local_tempfile(fileext = ".docx")
   writeLines("x", existing)
   expect_error(adrg_prefill(existing), "exists")
-  expect_error(find_quarto(file.path(tempdir(), "no-quarto-here")) == "", NA)
 
   skip_if(!nzchar(quarto_path()), "Quarto is not available")
+  # a path that does not exist falls back to the Quarto that is found
+  expect_error(find_quarto(file.path(tempdir(), "no-quarto-here")), NA)
   output <- file.path(withr::local_tempdir(), "adrg.docx")
   expect_error(adrg_prefill(output, define = "no-such-define.xml"), "Not found: no-such-define.xml")
 })
@@ -48,4 +49,26 @@ test_that("adrg_prefill writes a Word document filled from the study's files", {
   blank <- file.path(dirname(output), "blank.html")
   expect_message(adrg_prefill(blank), "0 of 12 tables filled")
   expect_true(file.exists(blank))
+})
+
+test_that("adrg_guideline checks its arguments before rendering", {
+  expect_error(adrg_guideline("guideline.txt"), "must end in")
+  existing <- withr::local_tempfile(fileext = ".docx")
+  writeLines("x", existing)
+  expect_error(adrg_guideline(existing), "exists")
+})
+
+test_that("adrg_guideline writes the completion guideline", {
+  skip_on_cran()
+  skip_if(!nzchar(quarto_path()), "Quarto is not available")
+
+  dir <- withr::local_tempdir()
+  for (ext in c("docx", "html")) {
+    output <- file.path(dir, "out", paste0("guideline.", ext))
+    expect_message(adrg_guideline(output), "Completion guideline written to")
+    expect_gt(file.size(output), 10000)
+  }
+  html <- paste(readLines(file.path(dir, "out", "guideline.html"), warn = FALSE), collapse = "\n")
+  expect_match(html, "Completion Guidelines")
+  expect_error(adrg_guideline(output), "exists")
 })

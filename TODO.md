@@ -14,10 +14,8 @@ Tested on 2026-12-08 by installing from GitHub into a clean library.
 
 ## To do before merging
 
-- [ ] **View the completion guideline.** It ships as
-      `inst/templates/adrg-v2/completion-guideline-r.qmd`, but nothing copies,
-      renders or opens it. Add `adrg_guideline()`, which writes it as Word or
-      PDF the way `adrg_prefill()` does for the template.
+- [x] **View the completion guideline.** `adrg_guideline()` writes it as
+      Word, PDF or HTML.
 - [ ] **Get started in the README.** Four commands: install, view the
       guideline, view the blank template, create the study's ADRG. Say that
       Quarto is required, and that `readxl` (Excel validation report) and

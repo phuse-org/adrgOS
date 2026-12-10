@@ -15,6 +15,8 @@
 * The table functions read more kinds of study: uvr lockfiles, Parquet
   datasets, a single define.xml for tabulation and analysis data, Define-XML
   2.1 standards, programs in subfolders, and Pinnacle 21 Excel reports.
+* Added `adrg_guideline()`, which writes the PHUSE completion guideline for R
+  submissions as Word, PDF or HTML.
 * Added `adrg_prefill()`, which writes a prefilled ADRG as a Word document in
   one call, to be completed in Word.
 * Added `adrg_estimands()`, which builds the Section 3.1 table from the

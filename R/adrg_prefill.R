@@ -46,13 +46,7 @@
 adrg_prefill <- function(output = "adrg.docx", programs = NULL, lockfile = NULL, define = NULL,
                          sdtm_define = NULL, adam = NULL, sdtm = NULL, issues = NULL,
                          settings = list(), draft = FALSE, quarto = NULL, overwrite = FALSE) {
-  format <- c(docx = "docx", pdf = "typst", html = "html")[tolower(tools::file_ext(output))]
-  if (is.na(format)) {
-    stop("`output` must end in .docx, .pdf or .html.", call. = FALSE)
-  }
-  if (file.exists(output) && !overwrite) {
-    stop(output, " exists. Use `overwrite = TRUE` to replace it.", call. = FALSE)
-  }
+  check_output(output, overwrite)
   quarto <- find_quarto(quarto)
 
   old <- options(adrgOS.draft = getOption("adrgOS.draft"))
@@ -76,16 +70,7 @@ adrg_prefill <- function(output = "adrg.docx", programs = NULL, lockfile = NULL,
   use_adrg_template(work)
   yaml::write_yaml(config, file.path(work, "adrg.yml"))
 
-  result <- system2(
-    quarto, c("render", "adrg.qmd", "--to", format),
-    stdout = TRUE, stderr = TRUE, env = character()
-  ) |> run_in(work)
-  rendered <- file.path(work, paste0("adrg.", tolower(tools::file_ext(output))))
-  if (!file.exists(rendered)) {
-    stop("Quarto could not render the ADRG:\n", paste(utils::tail(result, 15), collapse = "\n"), call. = FALSE)
-  }
-  dir.create(dirname(output), recursive = TRUE, showWarnings = FALSE)
-  file.copy(rendered, output, overwrite = TRUE)
+  render_to(quarto, work, "adrg.qmd", output, "the ADRG")
 
   # what is still open is reported in the message below, not as warnings
   status <- suppressWarnings(
@@ -111,6 +96,33 @@ adrg_prefill <- function(output = "adrg.docx", programs = NULL, lockfile = NULL,
   ))
   attr(output, "status") <- status
   invisible(output)
+}
+
+# Stops unless `output` names a format Quarto can write and may be written.
+check_output <- function(output, overwrite) {
+  if (!tolower(tools::file_ext(output)) %in% c("docx", "pdf", "html")) {
+    stop("`output` must end in .docx, .pdf or .html.", call. = FALSE)
+  }
+  if (file.exists(output) && !overwrite) {
+    stop(output, " exists. Use `overwrite = TRUE` to replace it.", call. = FALSE)
+  }
+}
+
+# Renders `input` in the folder `work` to the format of `output`, and copies
+# the result to `output`. PDF is written through Typst, bundled with Quarto.
+render_to <- function(quarto, work, input, output, what) {
+  ext <- tolower(tools::file_ext(output))
+  format <- c(docx = "docx", pdf = "typst", html = "html")[[ext]]
+  result <- system2(
+    quarto, c("render", input, "--to", format),
+    stdout = TRUE, stderr = TRUE, env = character()
+  ) |> run_in(work)
+  rendered <- file.path(work, paste0(tools::file_path_sans_ext(input), ".", ext))
+  if (!file.exists(rendered)) {
+    stop("Quarto could not render ", what, ":\n", paste(utils::tail(result, 15), collapse = "\n"), call. = FALSE)
+  }
+  dir.create(dirname(output), recursive = TRUE, showWarnings = FALSE)
+  file.copy(rendered, output, overwrite = TRUE)
 }
 
 # Evaluates an expression with the working directory set to `dir`.

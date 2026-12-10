@@ -18,6 +18,13 @@ This walkthrough follows a study from an empty folder to a finished Analysis
 Data Reviewer's Guide (ADRG), using the Quarto version of the PHUSE ADRG
 template v2.0 that ships with adrgOS.
 
+The PHUSE completion guideline for R submissions explains what to write in
+Section 7 and Appendix I. `adrg_guideline()` writes it as Word, PDF or HTML:
+
+```{r, eval = FALSE}
+adrg_guideline("completion-guideline.pdf")
+```
+
 ## How it fits together
 
 An ADRG written this way has three inputs:

@@ -29,7 +29,7 @@ programmed in R. \code{\link[=adrg_prefill]{adrg_prefill()}} writes the template
 }
 \details{
 Rendering needs Quarto, but not R packages. Quarto is found on the path, in
-RStudio's bundled Quarto (\code{RSTUDIO_QUARTO}), through the environment variable
+RStudio's or Positron's bundled Quarto, through the environment variable
 \code{QUARTO_PATH}, or given as \code{quarto}.
 }
 \examples{

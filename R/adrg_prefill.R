@@ -9,9 +9,9 @@
 #' Quarto source instead, so that the tables can be generated again when the
 #' study changes, start from [use_adrg_template()].
 #'
-#' Rendering needs Quarto. It is found on the path, in RStudio's bundled Quarto
-#' (`RSTUDIO_QUARTO`), through the environment variable `QUARTO_PATH`, or given
-#' as `quarto`.
+#' Rendering needs Quarto. It is found on the path, in RStudio's or Positron's
+#' bundled Quarto, through the environment variable `QUARTO_PATH`, or given as
+#' `quarto`.
 #'
 #' @param output Path of the document to write. Its extension sets the format:
 #'   `.docx`, `.pdf` or `.html`.
@@ -135,8 +135,15 @@ run_in <- function(expr, dir) {
   expr
 }
 
-find_quarto <- function(quarto = NULL) {
-  raw <- c(quarto, Sys.getenv("QUARTO_PATH"), Sys.which("quarto"), Sys.getenv("RSTUDIO_QUARTO"))
+find_quarto <- function(quarto = NULL, fallback = default_quarto_paths()) {
+  raw <- c(
+    quarto,
+    Sys.getenv("QUARTO_PATH"),
+    Sys.which("quarto"),
+    Sys.getenv("RSTUDIO_QUARTO"),
+    Sys.getenv("POSITRON_QUARTO"),
+    fallback
+  )
   raw <- raw[nzchar(raw)]
   candidates <- unlist(lapply(raw, function(p) {
     if (dir.exists(p)) file.path(p, c("quarto", "quarto.exe", "quarto.cmd")) else p
@@ -154,4 +161,31 @@ find_quarto <- function(quarto = NULL) {
     )
   }
   unname(found[1])
+}
+
+default_quarto_paths <- function(os = .Platform$OS.type, sysname = Sys.info()[["sysname"]]) {
+  if (identical(os, "windows")) {
+    pf <- Sys.getenv("ProgramFiles")
+    la <- Sys.getenv("LOCALAPPDATA")
+    return(c(
+      if (nzchar(pf)) file.path(pf, "RStudio", "resources", "app", "bin", "quarto", "bin", "quarto.exe"),
+      if (nzchar(la)) file.path(la, "Programs", "Quarto", "bin", "quarto.exe"),
+      if (nzchar(la)) file.path(la, "Programs", "Positron", "resources", "app", "quarto", "bin", "quarto.exe")
+    ))
+  }
+  if (identical(sysname, "Darwin")) {
+    return(c(
+      "/usr/local/bin/quarto",
+      "/opt/homebrew/bin/quarto",
+      "/Applications/quarto/bin/quarto",
+      "/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto",
+      "/Applications/Positron.app/Contents/Resources/app/quarto/bin/quarto"
+    ))
+  }
+  c(
+    "/usr/local/bin/quarto",
+    "/usr/bin/quarto",
+    "/usr/lib/rstudio/resources/app/bin/quarto/bin/quarto",
+    "/usr/lib/rstudio-server/bin/quarto/bin/quarto"
+  )
 }

@@ -13,9 +13,9 @@ the rest is written by hand.
 ## Get started
 
 adrgOS renders documents with [Quarto](https://quarto.org), which must
-be installed. Inside RStudio, the bundled Quarto is detected
-automatically; outside RStudio, set its path in the environment variable
-`QUARTO_PATH` if it is not on your `PATH`.
+be installed. Quarto bundled with RStudio or Positron is detected
+automatically; if Quarto is installed elsewhere and not on your `PATH`,
+set its path in the environment variable `QUARTO_PATH`.
 
 ``` r
 # 1. Install

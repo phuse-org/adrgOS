@@ -28,8 +28,9 @@ complete Section 7 and Appendix I of the ADRG when the analysis is
 programmed in R. \code{\link[=adrg_prefill]{adrg_prefill()}} writes the template it applies to.
 }
 \details{
-Rendering needs Quarto, but not R packages. Quarto is found on the path, or
-through the environment variable \code{QUARTO_PATH}, or given as \code{quarto}.
+Rendering needs Quarto, but not R packages. Quarto is found on the path, in
+RStudio's bundled Quarto (\code{RSTUDIO_QUARTO}), through the environment variable
+\code{QUARTO_PATH}, or given as \code{quarto}.
 }
 \examples{
 \dontrun{

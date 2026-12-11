@@ -13,8 +13,9 @@ the rest is written by hand.
 ## Get started
 
 adrgOS renders documents with [Quarto](https://quarto.org), which must
-be installed. The Quarto bundled with RStudio works when its path is set
-in the environment variable `QUARTO_PATH`.
+be installed. Inside RStudio, the bundled Quarto is detected
+automatically; outside RStudio, set its path in the environment variable
+`QUARTO_PATH` if it is not on your `PATH`.
 
 ``` r
 # 1. Install
@@ -35,11 +36,13 @@ adrgOS::adrg_prefill(
 )
 ```
 
-Each document can be written as `.docx`, `.pdf` or `.html`. Give only
-the study’s files you have; the sections they would fill keep the
-template prompt.
+Each document can be written as `.docx`, `.pdf` (via Quarto’s bundled
+Typst, no LaTeX required) or `.html`. Give only the study’s files you
+have; sections whose files are omitted keep the template prompt.
 
-Two packages are needed only for some kinds of study files:
+Datasets stored as `.xpt`, `.sas7bdat` or `.rds`, CSV validation
+reports, and `renv.lock` or `uvr.lock` lockfiles work out of the box.
+Two optional packages are needed only for other formats:
 
 - [readxl](https://readxl.tidyverse.org) to read a Pinnacle 21 Excel
   validation report;
@@ -47,15 +50,16 @@ Two packages are needed only for some kinds of study files:
   Parquet.
 
 ``` r
+# Install only what you need
 install.packages(c("readxl", "arrow"))
 ```
 
 ## Keeping the ADRG in Quarto
 
-`adrg_prefill()` writes a Word document to be finished in Word. To keep
-writing in the Quarto source instead, so that the tables can be
-generated again when the study changes, copy the template into the
-study:
+`adrg_prefill()` writes a standalone document (usually Word, to be
+finished in Word). To keep writing in the Quarto source instead, so that
+the tables can be generated again when the study changes, copy the
+template into the study:
 
 ``` r
 adrgOS::use_adrg_template("my-study/adrg")       # copy the template
@@ -63,9 +67,10 @@ adrgOS::adrg_status("my-study/adrg/adrg.qmd")    # list what is left to do
 ```
 
 Set the paths to the study’s files in `adrg.yml`, write the narrative in
-`adrg.qmd`, and render with `quarto render adrg.qmd`.
+`adrg.qmd`, and render with `quarto render my-study/adrg/adrg.qmd`.
 
-Or fill `adrg.yml` in the browser, with the completion status beside it:
+Or fill `adrg.yml` in the browser, with the completion status beside it
+(if the folder has no template yet, the app can start one for you):
 
 ``` r
 install.packages(c("shiny", "bslib"))
@@ -74,21 +79,24 @@ adrgOS::adrg_app("my-study/adrg")
 
 Its home screen lists what is left to do as actions: connect a file,
 check what was read, confirm a suggestion, fill in a fact, write a
-section. Each action opens the form that does it, and the list can be
-handed over as a checklist; `adrgOS::adrg_actions()` gives the same list
-in R. The app has a form for each part of `adrg.yml`: the study’s files,
-what each dataset is used for, the answers to the checked questions, the
-estimands, the protocol, the output programs and packages, and
-conformance. It can look up the protocol on ClinicalTrials.gov and the
-package titles on CRAN, and renders the draft or final ADRG. The
-narrative is still written in `adrg.qmd`.
+section. Each action opens the form that does it (or jumps to that
+section in `adrg.qmd` in RStudio), and the list can be handed over as a
+checklist; `adrgOS::adrg_actions()` gives the same list in R. The app
+has a form for each part of `adrg.yml`: the study’s files, what each
+dataset is used for, the answers to the checked questions, the
+estimands, the protocol, the output programs and packages, conformance,
+and standards and software environment details. On request, it can look
+up the protocol on ClinicalTrials.gov and package titles on CRAN
+(sending only the NCT number or package names and versions), and it
+renders the draft or final ADRG. The narrative is still written in
+`adrg.qmd`.
 
 ## Learn more
 
 - The walkthrough [Writing an ADRG from the Quarto
   template](https://phuse-org.github.io/adrgOS/articles/adrg-template.html)
   follows a study from an empty folder to a finished ADRG.
-- `inst/templates/adrg-v2/README.md` is the reference for the template
-  itself.
-- `dev/pilot3` holds a worked example for the R Consortium Submission
-  Pilot 3.
+- [inst/templates/adrg-v2/README.md](https://github.com/phuse-org/adrgOS/blob/main/inst/templates/adrg-v2/README.md)
+  is the reference for the template itself.
+- [dev/pilot3](https://github.com/phuse-org/adrgOS/tree/main/dev/pilot3)
+  holds a worked example for the R Consortium Submission Pilot 3.

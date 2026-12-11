@@ -9,8 +9,9 @@
 #' Quarto source instead, so that the tables can be generated again when the
 #' study changes, start from [use_adrg_template()].
 #'
-#' Rendering needs Quarto. It is found on the path, or through the
-#' environment variable `QUARTO_PATH`, or given as `quarto`.
+#' Rendering needs Quarto. It is found on the path, in RStudio's bundled Quarto
+#' (`RSTUDIO_QUARTO`), through the environment variable `QUARTO_PATH`, or given
+#' as `quarto`.
 #'
 #' @param output Path of the document to write. Its extension sets the format:
 #'   `.docx`, `.pdf` or `.html`.
@@ -133,9 +134,16 @@ run_in <- function(expr, dir) {
 }
 
 find_quarto <- function(quarto = NULL) {
-  candidates <- c(quarto, Sys.getenv("QUARTO_PATH"), Sys.which("quarto"))
-  candidates <- candidates[nzchar(candidates)]
-  found <- candidates[file.exists(candidates)]
+  raw <- c(quarto, Sys.getenv("QUARTO_PATH"), Sys.which("quarto"), Sys.getenv("RSTUDIO_QUARTO"))
+  raw <- raw[nzchar(raw)]
+  candidates <- unlist(lapply(raw, function(p) {
+    if (dir.exists(p)) file.path(p, c("quarto", "quarto.exe", "quarto.cmd")) else p
+  }), use.names = FALSE)
+  found <- if (length(candidates)) {
+    candidates[file.exists(candidates) & !dir.exists(candidates)]
+  } else {
+    character()
+  }
   if (!length(found)) {
     stop(
       "Quarto was not found. Install it from https://quarto.org, or give its path as `quarto` ",

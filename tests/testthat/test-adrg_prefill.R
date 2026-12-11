@@ -13,9 +13,21 @@ test_that("adrg_prefill checks its arguments before rendering", {
 })
 
 test_that("find_quarto reports when Quarto is missing", {
-  withr::local_envvar(QUARTO_PATH = "", PATH = "")
+  withr::local_envvar(QUARTO_PATH = "", RSTUDIO_QUARTO = "", PATH = "")
   expect_error(find_quarto(), "Quarto was not found")
   expect_error(find_quarto(file.path(tempdir(), "no-quarto-here")), "Quarto was not found")
+})
+
+test_that("find_quarto detects RSTUDIO_QUARTO as a directory or executable", {
+  dir <- withr::local_tempdir()
+  fake <- file.path(dir, "quarto")
+  writeLines("#!/bin/sh", fake)
+
+  withr::local_envvar(QUARTO_PATH = "", RSTUDIO_QUARTO = dir, PATH = "")
+  expect_equal(find_quarto(), fake)
+
+  withr::local_envvar(QUARTO_PATH = "", RSTUDIO_QUARTO = fake, PATH = "")
+  expect_equal(find_quarto(), fake)
 })
 
 test_that("adrg_prefill writes a Word document filled from the study's files", {

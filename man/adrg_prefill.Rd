@@ -65,8 +65,9 @@ Use this when the ADRG is to be finished in Word. To keep writing in the
 Quarto source instead, so that the tables can be generated again when the
 study changes, start from \code{\link[=use_adrg_template]{use_adrg_template()}}.
 
-Rendering needs Quarto. It is found on the path, or through the
-environment variable \code{QUARTO_PATH}, or given as \code{quarto}.
+Rendering needs Quarto. It is found on the path, in RStudio's bundled Quarto
+(\code{RSTUDIO_QUARTO}), through the environment variable \code{QUARTO_PATH}, or given
+as \code{quarto}.
 }
 \examples{
 \dontrun{

@@ -1,0 +1,137 @@
+# Study settings for the Pilot 3 ADRG (adrg-v2.qmd). Paths are relative to this file.
+
+paths:
+  programs: "m5/datasets/rconsortiumpilot3/analysis/adam/programs"
+  lockfile: "m5/datasets/rconsortiumpilot3/analysis/adam/programs/renv-lock.txt"
+  define: "m5/datasets/rconsortiumpilot3/analysis/adam/datasets/define.xml"
+  sdtm_define: "m5/datasets/rconsortiumpilot3/tabulations/sdtm/define.xml"
+  adam: "m5/datasets/rconsortiumpilot3/analysis/adam/datasets"
+  sdtm: "m5/datasets/rconsortiumpilot3/tabulations/sdtm"
+  issues: "adrg-issues.csv"
+
+programs:
+  datasets: '^ad.*\.[rR]$'
+  outputs: '^tlf.*\.[rR]$'
+
+# Set to true to render with the completion status and notes on generated content.
+draft: false
+
+standards:
+  sdtm: "SDTM Implementation Guide Version 3.1.2; SDTM Version 1.2"
+  sdtm_ct: "CDISC SDTM Controlled Terminology, 2022-12-16"
+  adam: "ADaM-IG v1.1; ADaM v2.1"
+  adam_ct: "CDISC ADaM Controlled Terminology, 2022-06-24"
+  taug: "Not applicable"
+  other: "None"
+
+datasets:
+  ADADAS:
+    purpose: "E"
+    primary: true
+  ADAE:
+    purpose: "S"
+  ADLBC:
+    purpose: "S"
+  ADTTE:
+    purpose: "S"
+
+# Answers given here replace the suggestions from adrgOS::adrg_checks(). The
+# other checked questions (arm_trtp, treatment_grouping, screen_failures) are
+# left unanswered, so the document shows the suggested answers for them.
+answers:
+  actarm_trta: >-
+    No. TRT01A is used, but it is assigned from TRT01P in `adsl.r`, not from
+    ACTARM. **To confirm:** the SDTM DM dataset contains 12 subjects for whom
+    ARM and ACTARM differ, so the earlier statement that all subjects received
+    the treatment to which they were randomized needs to be reviewed.
+  windowing: >-
+    Yes. In ADADAS, visits are assigned to analysis visits (AVISIT, AVISITN)
+    based on the date of the visit and the visit windows. The window applied is
+    recorded in AWRANGE, and ANL01FL identifies the record selected for analysis
+    within each window.
+  date_imputation: |
+    No. Date imputation rules are specific to each dataset:
+
+    -   ADAE: for ASTDT, a missing day in AE.AESTDTC is imputed as '01'. If both month and day are missing, no imputation is performed.
+    -   ADSL: the exposure end date used to derive cumulative dose is imputed to the last possible date, limited by the end of study date, when EX.EXENDTC is missing or partial.
+    -   ADLBC and other ADSL dates: no imputation is performed.
+
+    See define.xml for variable-level details.
+
+conformance:
+  datasets:
+    software: "Pinnacle 21 Community 4.0.2"
+    rules: "**To confirm** (not recorded)"
+  define:
+    software: "Pinnacle 21 Community 4.0.2"
+    rules: "**To confirm** (not recorded)"
+
+issues:
+  AD1012.ADSL: "This is a sponsor extension to the ADaM model. The VISNUMEN [End of Trt Visit (Vis 12 or Early Term.)] variable is an integer variable which is not related to any character variable."
+
+environment:
+  os: "Linux. **To confirm:** the distribution and architecture are not recorded in the submission materials."
+  software: ["**To confirm:** the IDE used for the analysis is not recorded."]
+
+outputs:
+  tlf-demographic.r:
+    number: "Table 14-2.01"
+    title: "Summary of Demographic and Baseline Characteristics"
+  tlf-primary.r:
+    number: "Table 14-3.01"
+    title: "Primary Endpoint Analysis: ADAS Cog (11) - Change from Baseline to Week 24 - LOCF"
+  tlf-efficacy.r:
+    number: "Table 14-3.02"
+    title: "ANCOVA of Change from Baseline at Week 20"
+  tlf-kmplot.r:
+    number: "Figure 14-1"
+    title: "KM plot for Time to First Dermatologic Event: Safety population"
+
+packages:
+  admiral:
+    description: "Derivation of ADaM datasets following CDISC ADaM concepts."
+  cowplot:
+    description: "Arrangement and annotation of the Kaplan-Meier figure."
+  dplyr:
+    description: "Data manipulation in analysis dataset and output programs."
+  emmeans:
+    description: "Estimated marginal means and contrasts for the ANCOVA analysis."
+  ggplot2:
+    description: "Graphics for the Kaplan-Meier figure."
+  haven:
+    description: "Import of SDTM and ADaM datasets in XPT format."
+  huxtable:
+    description: "Table construction for the primary endpoint table."
+  janitor:
+    description: "Data cleaning utilities used in the ADSL program."
+  knitr:
+    description: "Sets document chunk options in the efficacy table and Kaplan-Meier figure programs."
+  lubridate:
+    description: "Date and date-time handling in the ADAE program."
+  metacore:
+    description: "Container for the ADaM specification metadata read from `adam-pilot-3.xlsx`."
+  metatools:
+    description: "Use of metacore metadata to build and check analysis dataset variables."
+  pharmaRTF:
+    description: "RTF output of the primary endpoint table with titles and footnotes."
+  pilot3utils:
+    description: "Utility functions developed for Pilot 3: formatting of ADaM variables and analysis results, and summary of the mixed model analysis."
+    version: "0.0.2"
+    dependencies: [dplyr, emmeans, glue, stringr, tibble, tidyr]
+    classification: "Proprietary"
+  r2rtf:
+    description: "RTF output of the efficacy table."
+  rtables:
+    description: "Table layout and tabulation for the demographic table."
+  stringr:
+    description: "Character string manipulation."
+  tibble:
+    description: "Data frame construction in the ADADAS program."
+  tidyr:
+    description: "Data reshaping in analysis dataset and output programs."
+  Tplyr:
+    description: "Summary tabulation for the primary endpoint table."
+  visR:
+    description: "Survival estimation and Kaplan-Meier plotting."
+  xportr:
+    description: "Application of metadata to analysis datasets and export in XPT format."

@@ -1,0 +1,17 @@
+{
+  "R": {
+    "Version": "4.2.3",
+    "Repositories": [
+      {"Name": "CRAN", "URL": "https://packagemanager.posit.co/cran/2023-03-15"}
+    ]
+  },
+  "Packages": {
+    "dplyr": {"Package": "dplyr", "Version": "1.1.0", "Source": "Repository", "Repository": "CRAN", "Requirements": ["R", "rlang", "utils", "cli"]},
+    "haven": {"Package": "haven", "Version": "2.5.2", "Source": "Repository", "Repository": "CRAN", "Requirements": ["tibble", "methods"]},
+    "tidyr": {"Package": "tidyr", "Version": "1.3.0", "Source": "Repository", "Repository": "RSPM", "Requirements": ["dplyr"]},
+    "stringr": {"Package": "stringr", "Version": "1.5.0", "Source": "Repository", "Repository": "CRAN", "Requirements": ["stringi"]},
+    "rtables": {"Package": "rtables", "Version": "0.6.0", "Source": "GitHub", "RemoteRepo": "rtables"},
+    "renv": {"Package": "renv", "Version": "0.17.0", "Source": "Repository", "Repository": "RSPM"},
+    "unused": {"Package": "unused", "Version": "9.9.9", "Source": "Repository"}
+  }
+}

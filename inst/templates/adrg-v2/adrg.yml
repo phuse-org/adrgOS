@@ -1,0 +1,121 @@
+# Study settings for the ADRG template.
+#
+# With no paths set, adrg.qmd renders as the blank ADRG template.
+# Set the paths to fill the tables from the study's programs, renv lockfile and
+# define.xml files. Paths are relative to this file.
+
+paths:
+  programs:        # folder that holds the analysis programs (subfolders are searched)
+  lockfile:        # lockfile of renv (renv.lock) or uvr (uvr.lock)
+  define:          # define.xml of the analysis (ADaM) data
+  sdtm_define:     # define.xml of the tabulation (SDTM) data, when it is a separate file
+  adam:            # folder that holds the analysis datasets (adsl as xpt, parquet, rds or sas7bdat)
+  sdtm:            # folder that holds the tabulation datasets (dm, ts)
+  issues:          # issue summary of the validation report (.csv or .xlsx)
+
+# Draft mode: the rendered document starts with the completion status and marks
+# the content that adrgOS generated. Set to false for the final document.
+draft: false
+
+# File name patterns that identify the two kinds of program.
+programs:
+  datasets: '^ad.*\.[rR]$'
+  outputs: '^tlf.*\.[rR]$'
+  # Optional: programs that the others source, such as shared helpers. The
+  # packages they use are added to Appendix I.
+  # helpers: '^_.*\.[rR]$'
+
+# Standards and dictionaries for Section 1.3 that are not in the define.xml
+# files, or that should replace what is read from them. Keys: sdtm, sdtm_ct,
+# adam, adam_ct, define, taug, medications, medical_events, other.
+#
+# standards:
+#   sdtm_ct: "CDISC SDTM Controlled Terminology, 2022-12-16"
+#   taug: "Not applicable"
+standards:
+
+# What each analysis dataset is used for, for Section 5.2. The datasets, labels
+# and classes are read from the define.xml.
+#
+# datasets:
+#   ADADAS:
+#     purpose: "E"       # E, S, I or a combination such as E/S
+#     primary: true      # also: baseline, other
+#     description: "Text of the section that describes the dataset."
+#     date_imputation: "Date imputation rules, if applicable."
+datasets:
+
+# Confirmed answers to the yes/no questions that adrgOS checks. Until an answer
+# is given here, the document shows the suggested answer marked "to confirm".
+# Keys: arm_trtp, actarm_trta, treatment_grouping, windowing, date_imputation,
+# screen_failures, planned_actual, unscheduled_visits, intermediate_datasets,
+# ongoing_study.
+#
+# answers:
+#   screen_failures: "No. Screen failures are not included in the analysis datasets."
+answers:
+
+# Software and validation rules used to check conformance, for Section 6.1.
+#
+# conformance:
+#   datasets:
+#     software: "Pinnacle 21 Community 4.0.2"
+#     rules: "ADaM-IG 1.1 (FDA)"
+#   define:
+#     software: "Pinnacle 21 Community 4.0.2"
+#     rules: "Define-XML 2.0"
+conformance:
+
+# Explanations of the conformance issues, for Section 6.2. Name an entry by rule
+# and dataset (AD1012.ADSL), or by rule alone to explain it in every dataset.
+#
+# issues:
+#   AD1012.ADSL: "This is a sponsor extension to the ADaM model."
+issues:
+
+# Protocol details for Section 2.1 that are not in the files. The number is
+# read from the define.xml and the title from the TS dataset; an entry here
+# replaces what is read.
+#
+# protocol:
+#   versions: "Version 1.0, 01 January 2026; Amendment 1, 01 June 2026"
+protocol:
+
+# Estimands and estimators for Section 3.1, from the statistical analysis plan.
+#
+# estimands:
+#   - id: "E1"
+#     descriptor: "Overall survival, primary"
+#     description: "Hazard ratio for death from any cause in all randomised subjects."
+estimands:
+
+# Software details for the table in Section 7 that are not in the lockfile.
+# The R version and the package management tool are read from the lockfile.
+#
+# environment:
+#   os: "Red Hat Enterprise Linux 8, x86_64"
+#   software: ["RStudio 2024.04.2"]
+environment:
+
+# Output number and title of each analysis output program, for Section 7.2.
+# The input datasets are read from the programs.
+#
+# outputs:
+#   tlf-demographic.r:
+#     number: "Table 14-2.01"
+#     title: "Summary of Demographic and Baseline Characteristics"
+outputs:
+
+# Details per package for Appendix I. Give a description for every package.
+# For a package that is not in the lockfile, also give its version and
+# dependencies. Set a classification to override the default.
+#
+# packages:
+#   admiral:
+#     description: "Derivation of ADaM datasets following CDISC ADaM concepts."
+#   mycompanyutils:
+#     version: "1.2.0"
+#     description: "Sponsor-developed utility functions."
+#     dependencies: [dplyr, rlang]
+#     classification: "Proprietary"
+packages:

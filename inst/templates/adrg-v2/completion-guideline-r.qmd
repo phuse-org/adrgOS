@@ -1,0 +1,216 @@
+---
+title: "Analysis Data Reviewer's Guide"
+subtitle: "Completion Guidelines  \nOpen-Source (i.e., R) ADRG Submission  \n*Aligned to ADRG Template v2.0*"
+toc: true
+toc-depth: 2
+number-sections: true
+format:
+  docx:
+    reference-doc: reference-guideline.docx
+  typst:
+    section-numbering: 1.1.1
+    include-before-body:
+      text: |
+        #set table(stroke: 0.5pt + black, inset: (x: 6pt, y: 6pt))
+        #show table.cell: set par(justify: false)
+        #show table.cell: set text(hyphenate: false)
+  html:
+    embed-resources: true
+    include-in-header:
+      text: |
+        <style>table.table td, table.table th { border: 1px solid #555; }</style>
+---
+
+<!--
+Quarto representation of "Completion Guidelines: Open-Source (i.e., R) ADRG
+Submission", version 2, aligned to ADRG Template v2.0. The wording follows the
+Word document Completion_Guideline_Open_Source_R_ADRG_v2.docx.
+-->
+
+# Purpose
+
+This Completion Guideline (CG) provides instructions for completing the Analysis Data Reviewer's Guide (ADRG) when open-source programming languages are used for analysis. The guidance applies specifically to submissions using R, while remaining aligned to the language-agnostic structure of ADRG Template v2.0.
+
+Where applicable, guidance is expressed conditionally to reflect the language-agnostic nature of the ADRG template, while providing specific direction relevant to R-based submissions.
+
+This CG covers the following sections of the ADRG Template v2.0:
+
+-   Section 7: Submission of Programs -- software environment table, Section 7.1, and Section 7.2
+-   Appendix I: Macros, Functions or Packages Submitted
+
+::: {.callout-note title="NOTE"}
+All other sections of ADRG Template v2.0 are completed in the same manner regardless of whether the submission uses SAS or an open-source language. This CG does not repeat guidance for sections unaffected by the choice of programming language.
+:::
+
+# Scope and Applicability
+
+This CG applies to regulatory submissions where analysis datasets and/or analysis outputs are produced using R (open-source). It is intended to be read alongside:
+
+-   ADRG Template v2.0 (the template this CG accompanies)
+-   Applicable regulatory guidance on the use of open-source software in submissions (e.g., FDA Study Data Technical Conformance Guide)
+
+In R submissions, packages take the role that SAS macros play in a traditional submission. This principle underpins all guidance in this document.
+
+# Section 7: Submission of Programs
+
+Section 7 of the ADRG documents the software environment and provides inventories of programs submitted for analysis datasets (Section 7.1) and analysis outputs (Section 7.2). The guidance below provides R-specific direction in place of any SAS-centric language in the template.
+
+## Software and Environment Information
+
+The introductory table in Section 7 captures the programming environment. For R-based submissions, complete the table as follows:
+
++--------------------------------------+----------------------------------------------------------------------+
+| **Field**                            | **Guidance for R Submissions**                                       |
++======================================+======================================================================+
+| Language                             | R                                                                    |
++--------------------------------------+----------------------------------------------------------------------+
+| Operating System / Platform          | State the operating system and architecture used during analysis     |
+|                                      | (e.g., "Windows 11 64-bit, x64-based processor" or "Red Hat          |
+|                                      | Enterprise Linux 8, x86_64"). Where analyses were executed on        |
+|                                      | multiple platforms, describe each.                                   |
++--------------------------------------+----------------------------------------------------------------------+
+| Software                             | State the R version used. Include the integrated development         |
+|                                      | environment (IDE) where relevant. Where applicable, include:         |
+|                                      |                                                                      |
+|                                      | -   R version (e.g., R 4.3.2)                                        |
+|                                      | -   RStudio or Positron version (if used)                            |
+|                                      | -   RTools version (Windows only, if required for package            |
+|                                      |     compilation)                                                     |
++--------------------------------------+----------------------------------------------------------------------+
+| Initial Date (Time = 0) for Software | For R, the epoch origin is 01 January 1970. This value is fixed and  |
+|                                      | must be stated as-is.                                                |
++--------------------------------------+----------------------------------------------------------------------+
+| Management Tool (if applicable)      | State the package management or repository tool used to record,      |
+|                                      | install, and reproduce the R package environment (e.g., Posit        |
+|                                      | Package Manager, renv). If no formal management tool was used, state |
+|                                      | "None" and describe how package versions were controlled.            |
++--------------------------------------+----------------------------------------------------------------------+
+
+*Example completed table for an R submission:*
+
+| **Field**                            | **Example**                                  |
+|--------------------------------------|----------------------------------------------|
+| Language                             | R                                            |
+| Operating System / Platform          | Windows 11 Pro 64-bit, x64-based processor   |
+| Software                             | R 4.3.2; RStudio 2024.04.2; RTools 4.3       |
+| Initial Date (Time = 0) for Software | 01 January 1970                              |
+| Management Tool (if applicable)      | Posit Package Manager (snapshot: 2024-06-01) |
+
+: {tbl-colwidths="[40,60]"}
+
+## Section 7.1: Analysis Dataset Programs
+
+Section 7.1 provides an inventory of all programs used to create analysis datasets (ADaM). In general, SAS programs use Macros and R programs use Packages. For R submissions, each row lists a program and the R packages it uses. Individual R functions are not listed in this section; function-level detail belongs in Appendix I.
+
+::: {.callout-important title="KEY"}
+The column header in the template reads "Macro/Packages Used". For R submissions, list package names only (e.g., admiral, dplyr). Do not list individual functions in Section 7.1.
+:::
+
+*Example Section 7.1 table for an R submission:*
+
+| **Program Name** | **Output** | **Macro/Packages Used**                 |
+|------------------|------------|-----------------------------------------|
+| adsl.R           | adsl.xpt   | admiral, dplyr, tidyr, haven, lubridate |
+| adae.R           | adae.xpt   | admiral, dplyr, haven                   |
+
+: {tbl-colwidths="[25,25,50]"}
+
+## Section 7.2: Analysis Output Programs
+
+Section 7.2 lists all programs used to generate analysis outputs (tables, listings, figures). No special modifications are required for R submissions. List the program name, output number, output title, and the input analysis datasets used.
+
+*Example Section 7.2 table for an R submission:*
+
+| **Program Name**  | **Output Number** | **Title**                                           | **Input Dataset** |
+|-------------------|-------------------|-----------------------------------------------------|-------------------|
+| tlfadverseevent.r | T14.1.1           | Summary of Adverse Events                           | ADSL, ADAE        |
+| tlfdemographic.r  | T14.2.01          | Summary of Demographic and Baseline Characteristics | ADSL              |
+
+: {tbl-colwidths="[22,18,42,18]"}
+
+# Appendix I: Macros, Functions or Packages Submitted
+
+Appendix I is the designated location in ADRG Template v2.0 for documenting all macros, functions, or packages referenced by submitted analysis programs. The language noted in Section 7 determines whether macros, functions, or packages are listed.
+
+For R-based submissions, individual R functions are not required. All R packages referenced by analysis programs must be documented.
+
+## What to Document
+
+For each R package used in submitted analysis programs, provide the following:
+
+| **Column** | **Guidance** |
+|---|---|
+| Macro/Function/Package Name | The exact package name as it appears on CRAN or the relevant repository. |
+| Version (if applicable) | The version of the package used in the submission (e.g., 1.4.1). Version is required for all packages in an R submission. |
+| Description/Purpose | A concise description of the package's purpose in the context of the submission. Package manual abstracts may be paraphrased; individual function descriptions are not required. |
+| Dependencies | Direct package dependencies (Imports and Depends fields from the package DESCRIPTION file). Transitive dependencies need not be listed unless specifically relevant. |
+| Proprietary/Open-Source | Classify each package as "Open-Source" or "Proprietary". Sponsor-developed packages must be marked as "Proprietary" -- this signals to the health authority reviewer that additional validation documentation may be required. |
+
+: {tbl-colwidths="[28,72]"}
+
+## Proprietary vs Open-Source Classification
+
+The Proprietary/Open-Source classification is essential to inform the health authority reviewer that some programs may incorporate sponsor-developed packages, which may necessitate the inclusion of additional validation documentation within the study submission package.
+
+Packages published on CRAN or Bioconductor under an open-source licence (e.g., MIT, GPL) are classified as Open-Source. Packages developed internally by the sponsor, or available only within a restricted environment, are classified as Proprietary.
+
+::: {.callout-note title="NOTE"}
+A Proprietary classification does not preclude use of the package. It indicates that the submission package should include, or reference, the validation documentation associated with that package so the reviewer can assess its fitness for purpose.
+:::
+
+## Example Appendix I Table for R Submissions
+
+| **Macro/Function/ Package Name** | **Version** | **Description/Purpose** | **Dependencies** | **Proprietary/ Open-Source** |
+|---|---|---|---|---|
+| admiral | 1.4.1 | ADaM dataset programming utilities for clinical trial data, implementing CDISC ADaM concepts in R. | admiraldev (≥1.4.0), cli (≥3.6.2), dplyr, hms, lifecycle, lubridate, rlang, stringr, tidyr, tidyselect | Open-Source |
+| dplyr | 1.1.4 | A grammar of data manipulation providing a consistent set of verbs for data transformation tasks. | cli, generics, glue, lifecycle, magrittr, pillar, R6, rlang, tibble, tidyselect, vctrs | Open-Source |
+| haven | 2.5.4 | Enables R to import and export SAS data files (XPT format) for use in clinical submissions. | cli, forcats, hms, lifecycle, readr, rlang, tibble, tidyselect, vctrs | Open-Source |
+| pilot3utils | 0.0.2 | Sponsor-developed utility functions supporting analysis programs prepared for the FDA Pilot 3 submission. | dplyr, emmeans, glue, stringr, tibble, tidyr | Proprietary |
+
+: {tbl-colwidths="[18,10,30,27,15]"}
+
+# Additional Guidance for R Submissions
+
+## Package Reproducibility
+
+To support reproducibility, sponsors should ensure that the exact package versions listed in Appendix I can be retrieved and installed by the health authority reviewer. Recommended approaches include:
+
+-   Using a package management tool (e.g., renv with a lockfile, or Posit Package Manager with a dated CRAN snapshot URL) to freeze package versions.
+-   Including the renv.lock file or equivalent within the submission package where permitted.
+-   Using a CRAN snapshot URL that is stable and accessible, enabling the reviewer to restore the same library.
+
+## Sponsor-Developed Packages
+
+Where proprietary (sponsor-developed) packages are used, the following additional documentation is strongly recommended within the submission package:
+
+-   Package validation documentation (qualification or testing evidence).
+-   Source code or reference to where source code can be provided upon request.
+-   A description of the validation approach used (e.g., unit testing with testthat, risk-based validation per the R Validation Hub framework).
+
+## Instructions for Navigating the Submission Package
+
+For complex R submissions, Appendix I may be supplemented with a brief narrative describing how the submission package is structured and how programs should be executed. This is particularly useful where:
+
+-   Programs must be executed in a specific order due to dataset dependencies.
+-   A project management tool (e.g., targets, drake) is used to orchestrate the analysis pipeline.
+-   A virtual environment or package snapshot is required to restore the R package library.
+
+If such a narrative is included, it should be concise and focused on enabling the health authority reviewer to navigate and execute the submitted programs. It should not duplicate information already present in the ADRG body or Appendix I.
+
+# Quick Reference: R Submission Checklist
+
+Use the following checklist when completing the ADRG for an R-based submission:
+
+| **✓** | **Item** | **ADRG Location** |
+|:---:|---|---|
+| □ | State R version, OS, IDE, and RTools (if applicable). | Section 7 -- Environment Table |
+| □ | State the package management tool used (or "None" with version-control rationale). | Section 7 -- Environment Table |
+| □ | Set Initial Date (Time = 0) to 01 January 1970. | Section 7 -- Environment Table |
+| □ | List all ADaM programs with output dataset name and R packages used (not individual functions). | Section 7.1 |
+| □ | List all output programs with program name, output number, title, and input datasets. | Section 7.2 |
+| □ | Document all R packages: name, version, description, dependencies, and Proprietary/Open-Source classification. | Appendix I |
+| □ | Mark any sponsor-developed packages as Proprietary and confirm validation documentation is available. | Appendix I |
+| □ | Include renv.lock or equivalent snapshot reference to support reproducibility. | Appendix I / Submission Package |
+| □ | Include execution/navigation instructions if a pipeline-managed environment is used. | Appendix I (supplementary narrative) |
+
+: {tbl-colwidths="[6,62,32]"}

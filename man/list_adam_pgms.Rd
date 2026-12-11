@@ -2,7 +2,7 @@
 % Please edit documentation in R/list_adam_pgms.r
 \name{list_adam_pgms}
 \alias{list_adam_pgms}
-\title{List ADaM Programs, Packages, and Functions}
+\title{List ADaM Programs, Packages, and Functions (deprecated)}
 \usage{
 list_adam_pgms(target_dir = ".", all_one_file = "YN", adrg = "Y")
 }
@@ -37,6 +37,10 @@ The output format depends on the \code{adrg} flag:
    }
 }
 \description{
+Deprecated: use \code{\link[=adrg_dataset_programs]{adrg_dataset_programs()}}, which builds the table of
+Section 7.1 of the ADRG template, and \code{\link[=adrg_program_packages]{adrg_program_packages()}}.
+}
+\details{
 This function reads R ADaM programs to list all programs used and the packages/functions
 within each. It offers two output formats controlled by the \code{adrg} flag: a nested
 list (for data access) or a flattened data frame (for documentation).

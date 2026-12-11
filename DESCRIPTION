@@ -2,26 +2,36 @@ Package: adrgOS
 Title: Utility functions for ADRG
 Version: 0.0.0.9000
 Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
+    person("Lovemore", "Gakava", , "lovemore.gakava@gmail.com", role = c("aut", "cre"))
 Description: Provide tools to be able to fill in sections into the ADRG
     file.
 License: MIT + file LICENSE
 URL: https://phuse-org.github.io/adrgOS/
 Imports: 
     dplyr,
+    haven,
+    jsonlite,
+    knitr,
     NCmisc,
+    purrr,
     renv,
     stringr,
-    xml2,
     tidyr,
-    purrr
+    xml2,
+    yaml
 Suggests: 
-    knitr,
+    arrow,
+    bslib,
+    readxl,
     rmarkdown,
-    testthat (>= 3.0.0)
+    rstudioapi,
+    shiny,
+    testthat (>= 3.0.0),
+    withr,
+    writexl
 VignetteBuilder: 
     knitr
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.0.0

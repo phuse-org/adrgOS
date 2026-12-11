@@ -16,9 +16,13 @@
   datasets, a single define.xml for tabulation and analysis data, Define-XML
   2.1 standards, programs in subfolders, and Pinnacle 21 Excel reports.
 * Added `adrg_app()`, a Shiny app for completing an ADRG written from the Quarto
-  template: it shows the completion status, has a form for each part of
-  `adrg.yml`, and renders the draft or final ADRG. It needs the shiny and bslib
-  packages.
+  template. Its home screen is the list of open actions, each opening the form
+  that closes it; suggested answers are confirmed one at a time; long lists are
+  edited as tables; every form shows its unsaved changes. It renders the draft
+  or final ADRG. It needs the shiny and bslib packages.
+* Added `adrg_actions()`, which lists what is left to do in an ADRG as actions
+  (connect, check, confirm, fill in, write), and prints them as a checklist to
+  share out.
 * Added `adrg_update_config()`, which writes entries of `adrg.yml` and keeps its
   comments.
 * Added `adrg_trial()`, which reads the protocol number and title of a study

@@ -17,7 +17,17 @@ mod_protocol_server <- function(id, study) {
       values %||% list(number = "", title = "", versions = "")
     })
 
+    fields <- c("number", "title", "versions")
+    form <- form_state(input, study, "protocol", function() {
+      protocol <- study$raw()$protocol %||% list()
+      for (field in fields) {
+        protocol[[field]] <- text(field)
+      }
+      list(protocol = protocol)
+    })
+
     output$panel <- shiny::renderUI({
+      form$version()
       if (!isTRUE(study$exists())) {
         return(no_study_card())
       }
@@ -27,6 +37,7 @@ mod_protocol_server <- function(id, study) {
         if (nzchar(x)) paste0("Read from the ", where, ": ", x) else paste0("Not in the ", where, ".")
       }
       shiny::tagList(
+        shiny::uiOutput(ns("header")),
         bslib::card(
           bslib::card_header("Section 2.1: protocol number and title"),
           shiny::helpText("A value given here replaces the one read from the study's files."),
@@ -37,8 +48,7 @@ mod_protocol_server <- function(id, study) {
           shiny::textAreaInput(
             ns("versions"), "Protocol versions", paste(unlist(current$versions %||% ""), collapse = "; "),
             width = "100%", rows = 2
-          ),
-          save_button(ns)
+          )
         ),
         bslib::card(
           bslib::card_header("Look up the study on ClinicalTrials.gov"),
@@ -79,12 +89,10 @@ mod_protocol_server <- function(id, study) {
     shiny::observeEvent(input$use_number, shiny::updateTextInput(session, "number", value = trial()$number))
     shiny::observeEvent(input$use_title, shiny::updateTextAreaInput(session, "title", value = trial()$title))
 
-    shiny::observeEvent(input$save, {
-      protocol <- study$raw()$protocol %||% list()
-      for (field in c("number", "title", "versions")) {
-        protocol[[field]] <- text(field)
-      }
-      study$save(list(protocol = protocol), "Protocol")
+    output$header <- shiny::renderUI({
+      form_header(ns, "Protocol", "Section 2.1. A value given here replaces the one read from the study's files.", form$unsaved())
     })
+
+    shiny::observeEvent(input$save, study$save(form$values(), "Protocol"))
   })
 }

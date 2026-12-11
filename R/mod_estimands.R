@@ -27,16 +27,33 @@ mod_estimands_server <- function(id, study) {
     shiny::observeEvent(input$add, rows(rows() + 1))
     shiny::observeEvent(input$remove, rows(max(1, rows() - 1)))
 
+    form <- form_state(input, study, "estimands", function() {
+      estimands <- lapply(seq_len(rows()), function(i) {
+        stats::setNames(lapply(fields, function(f) text(paste0(f, "_", i))), fields)
+      })
+      list(estimands = estimands)
+    })
+    # after Discard or Save the form is drawn from adrg.yml; adding or removing
+    # a row keeps what is typed
+    from_file <- shiny::reactiveVal(TRUE)
+    shiny::observeEvent(input$discard, {
+      rows(max(1, length(saved())))
+      from_file(TRUE)
+    })
+    shiny::observeEvent(saved(), from_file(TRUE))
+
     output$panel <- shiny::renderUI({
+      form$version()
       if (!isTRUE(study$exists())) {
         return(no_study_card())
       }
       entries <- saved()
+      reset <- shiny::isolate(from_file())
       cards <- lapply(seq_len(rows()), function(i) {
-        entry <- entries[[i]] %||% list()
-        # what is typed is kept when a row is added or removed
+        entry <- if (i <= length(entries)) entries[[i]] else list()
         value <- function(field) {
-          shiny::isolate(input[[paste0(field, "_", i)]]) %||% paste(unlist(entry[[field]] %||% ""), collapse = "\n\n")
+          typed <- shiny::isolate(input[[paste0(field, "_", i)]])
+          if (reset || is.null(typed)) paste(unlist(entry[[field]] %||% ""), collapse = "\n\n") else typed
         }
         bslib::card(
           bslib::layout_columns(
@@ -47,23 +64,25 @@ mod_estimands_server <- function(id, study) {
           shiny::textAreaInput(ns(paste0("description_", i)), "Description", value("description"), width = "100%", rows = 3)
         )
       })
+      shiny::isolate(from_file(FALSE))
       shiny::tagList(
-        shiny::helpText("The estimands and estimators of Section 3.1, from the statistical analysis plan. Separate paragraphs with a blank line."),
+        shiny::uiOutput(ns("header")),
         cards,
         shiny::div(
           class = "d-flex gap-2",
           shiny::actionButton(ns("add"), "Add an estimand", class = "btn-sm"),
-          shiny::actionButton(ns("remove"), "Remove the last", class = "btn-sm"),
-          save_button(ns)
+          shiny::actionButton(ns("remove"), "Remove the last", class = "btn-sm")
         )
       )
     })
-
-    shiny::observeEvent(input$save, {
-      estimands <- lapply(seq_len(rows()), function(i) {
-        stats::setNames(lapply(fields, function(f) text(paste0(f, "_", i))), fields)
-      })
-      study$save(list(estimands = estimands), "Estimands")
+    output$header <- shiny::renderUI({
+      form_header(
+        ns, "Estimands and estimators",
+        "Section 3.1, from the statistical analysis plan. Separate paragraphs with a blank line.",
+        form$unsaved()
+      )
     })
+
+    shiny::observeEvent(input$save, study$save(form$values(), "Estimands"))
   })
 }

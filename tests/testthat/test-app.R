@@ -6,9 +6,11 @@ test_that("the app has a screen for each module", {
   skip_if_no_app()
   screens <- app_screens()
   expect_named(screens, c(
-    "status", "files", "datasets", "questions", "estimands", "protocol", "programs",
-    "conformance", "details", "render"
+    "actions", "files", "datasets", "questions", "estimands", "protocol", "programs",
+    "conformance", "details", "status", "render"
   ))
+  place <- vapply(screens, `[[`, "", "place")
+  expect_equal(names(screens)[place == "main"], c("actions", "render"))
   html <- as.character(app_ui(tempdir()))
   for (id in names(screens)) {
     expect_match(html, paste0("id=\"", id, "-panel\""), fixed = TRUE)
@@ -60,8 +62,24 @@ test_that("the app wires the screens to the shared state", {
   skip_if_no_app()
   dir <- local_study()
   shiny::testServer(app_server(dir), {
-    session$setInputs(`questions-answer_windowing` = "Yes.", `questions-save` = 1)
+    session$setInputs(`questions-open` = match("windowing", check_questions()$id))
+    session$setInputs(`questions-answer` = "Yes.")
+    session$setInputs(`questions-save` = 1)
     expect_equal(read_settings(dir)$answers, list(windowing = "Yes."))
     expect_equal(study$cfg$answers(), list(windowing = "Yes."))
   })
+})
+
+test_that("every screen draws without error", {
+  skip_if_no_app()
+  for (programs in c(FALSE, TRUE)) {
+    dir <- local_study(programs = programs)
+    shiny::testServer(app_server(dir), {
+      for (id in names(app_screens())) {
+        # the fixture programs use a package that is not in the lockfile
+        html <- suppressWarnings(expect_no_error(output[[paste0(id, "-panel")]], message = id))
+        expect_false(grepl("shiny-output-error", as.character(html$html)), label = id)
+      }
+    })
+  }
 })

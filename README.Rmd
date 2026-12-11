@@ -81,7 +81,11 @@ install.packages(c("shiny", "bslib"))
 adrgOS::adrg_app("my-study/adrg")
 ```
 
-The app has a form for each part of `adrg.yml`: the study's files, what each
+Its home screen lists what is left to do as actions: connect a file, check
+what was read, confirm a suggestion, fill in a fact, write a section. Each
+action opens the form that does it, and the list can be handed over as a
+checklist; `adrgOS::adrg_actions()` gives the same list in R. The app has a
+form for each part of `adrg.yml`: the study's files, what each
 dataset is used for, the answers to the checked questions, the estimands, the
 protocol, the output programs and packages, and conformance. It can look up
 the protocol on ClinicalTrials.gov and the package titles on CRAN, and renders

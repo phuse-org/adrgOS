@@ -13,3 +13,11 @@ test_that("Estimands adds rows and saves them", {
     expect_equal(estimands[[2]]$id, "E2")
   })
 })
+
+test_that("Estimands draws an empty form when none are saved", {
+  skip_if_no_app()
+  dir <- local_study()
+  shiny::testServer(mod_estimands_server, args = list(study = app_study(dir)), {
+    expect_match(as.character(output$panel$html), "Add an estimand")
+  })
+})

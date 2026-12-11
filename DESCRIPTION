@@ -24,6 +24,7 @@ Suggests:
     bslib,
     readxl,
     rmarkdown,
+    rstudioapi,
     shiny,
     testthat (>= 3.0.0),
     withr,

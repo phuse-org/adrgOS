@@ -268,12 +268,7 @@ adrg_datasets <- function(define = NULL, datasets = list(), sections = NULL) {
     datasets <- utils::modifyList(list(ADSL = list(baseline = TRUE)), datasets)
   }
 
-  classes <- c(
-    "SUBJECT LEVEL ANALYSIS DATASET" = "ADSL",
-    "BASIC DATA STRUCTURE" = "BDS",
-    "OCCURRENCE DATA STRUCTURE" = "OCCDS"
-  )
-  class <- ifelse(meta$class %in% names(classes), classes[meta$class], meta$class)
+  class <- dataset_class(meta$class)
   mark <- function(field) {
     vapply(meta$name, function(n) if (isTRUE(datasets[[n]][[field]])) "X" else "", character(1))
   }
@@ -300,6 +295,16 @@ adrg_datasets <- function(define = NULL, datasets = list(), sections = NULL) {
     check.names = FALSE,
     stringsAsFactors = FALSE
   )
+}
+
+# The class of a dataset as the ADRG writes it: ADSL, BDS or OCCDS.
+dataset_class <- function(class) {
+  classes <- c(
+    "SUBJECT LEVEL ANALYSIS DATASET" = "ADSL",
+    "BASIC DATA STRUCTURE" = "BDS",
+    "OCCURRENCE DATA STRUCTURE" = "OCCDS"
+  )
+  unname(ifelse(class %in% names(classes), classes[class], class))
 }
 
 # Identifiers of the sections of a document, such as "sec-adsl".

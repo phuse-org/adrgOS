@@ -41,27 +41,34 @@ adrg_app <- function(path = ".", launch.browser = TRUE, ...) {
   )
 }
 
-# The screens of the app, in the order of the navigation bar. Each is a module
-# in its own file, R/mod_<id>.R.
+# The screens of the app. Each is a module in its own file, R/mod_<id>.R.
+# "main" screens are in the navigation bar; "settings" screens are under the
+# All settings menu, where every form can be reached directly.
 app_screens <- function() {
-  screen <- function(title, ui, server) list(title = title, ui = ui, server = server)
+  screen <- function(title, ui, server, place = "settings") {
+    list(title = title, ui = ui, server = server, place = place)
+  }
   list(
-    status = screen("Status", mod_status_ui, mod_status_server),
+    actions = screen("Actions", mod_actions_ui, mod_actions_server, "main"),
     files = screen("Study files", mod_files_ui, mod_files_server),
     datasets = screen("Datasets", mod_datasets_ui, mod_datasets_server),
     questions = screen("Questions", mod_questions_ui, mod_questions_server),
     estimands = screen("Estimands", mod_estimands_ui, mod_estimands_server),
     protocol = screen("Protocol", mod_protocol_ui, mod_protocol_server),
-    programs = screen("Programs", mod_programs_ui, mod_programs_server),
+    programs = screen("Programs and packages", mod_programs_ui, mod_programs_server),
     conformance = screen("Conformance", mod_conformance_ui, mod_conformance_server),
     details = screen("Other details", mod_details_ui, mod_details_server),
-    render = screen("Render", mod_render_ui, mod_render_server)
+    status = screen("Completion status", mod_status_ui, mod_status_server),
+    render = screen("Render", mod_render_ui, mod_render_server, "main")
   )
 }
 
 app_ui <- function(path) {
   screens <- app_screens()
-  panels <- lapply(names(screens), function(id) bslib::nav_panel(screens[[id]]$title, screens[[id]]$ui(id)))
+  panel <- function(id) bslib::nav_panel(screens[[id]]$title, screens[[id]]$ui(id), value = id)
+  place <- vapply(screens, `[[`, "", "place")
+  main <- names(screens)[place == "main"]
+  settings <- do.call(bslib::nav_menu, c(list("All settings", value = "settings"), lapply(names(screens)[place == "settings"], panel)))
   do.call(bslib::page_navbar, c(
     list(
       title = "adrgOS",
@@ -69,16 +76,32 @@ app_ui <- function(path) {
       # forms are long: let pages scroll instead of fitting cards to the window
       fillable = FALSE,
       theme = bslib::bs_theme(version = 5, preset = "shiny"),
-      header = shiny::tags$style(".card .btn { align-self: flex-start; }"),
+      header = shiny::tagList(
+        shiny::tags$style(".card .btn { align-self: flex-start; }"),
+        # a screen opened from an action leaves the All settings menu open
+        shiny::tags$script(shiny::HTML(
+          "document.addEventListener('shown.bs.tab', function () {",
+          "  document.querySelectorAll('.navbar .dropdown-menu.show').forEach(function (menu) {",
+          "    bootstrap.Dropdown.getOrCreateInstance(menu.previousElementSibling).hide();",
+          "  });",
+          "});"
+        ))
+      ),
       sidebar = bslib::sidebar(width = 320, mod_study_ui("study", path))
     ),
-    panels
+    list(panel(main[1]), settings),
+    lapply(main[-1], panel)
   ))
 }
 
 app_server <- function(path) {
   function(input, output, session) {
     study <- app_study(path)
+    # opens a screen; `focus` tells it which item to show, such as a question
+    study$go <- function(id, focus = NULL) {
+      study$focus(focus)
+      bslib::nav_select("page", selected = id, session = session)
+    }
     mod_study_server("study", study)
     screens <- app_screens()
     for (id in names(screens)) {
@@ -121,6 +144,12 @@ app_study <- function(path) {
   )
   cfg <- lapply(stats::setNames(keys, keys), function(key) mirror(shiny::reactive(raw()[[key]])))
   files <- mirror(shiny::reactive(list(paths = config()$paths, programs = config()$programs)))
+  status <- shiny::reactive({
+    if (!has_study()) {
+      return(NULL)
+    }
+    safely(suppressWarnings(adrg_status(qmd(), yml())))
+  })
 
   list(
     dir = dir,
@@ -149,11 +178,17 @@ app_study <- function(path) {
       refresh()
       shiny::showNotification(paste(what, "saved to adrg.yml."), type = "message")
     },
-    status = shiny::reactive({
-      if (!has_study()) {
+    status = status,
+    # the open items of the status, as actions; see adrg_actions()
+    actions = shiny::reactive({
+      s <- status()
+      if (is.null(s)) {
         return(NULL)
       }
-      safely(suppressWarnings(adrg_status(qmd(), yml())))
-    })
+      actions_of(s, readLines(qmd(), encoding = "UTF-8", warn = FALSE))
+    }),
+    # the item a screen was opened for, set by go() in app_server()
+    focus = shiny::reactiveVal(NULL),
+    go = function(id, focus = NULL) NULL
   )
 }

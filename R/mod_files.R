@@ -31,8 +31,20 @@ mod_files_server <- function(id, study) {
     ns <- session$ns
     text <- function(name) input_text(input, name)
     paths <- app_paths()
+    pattern_keys <- c("datasets", "outputs", "helpers")
+
+    form <- form_state(input, study, c("paths", "programs"), function() {
+      list(
+        paths = stats::setNames(lapply(paths$key, function(k) text(paste0("path_", k))), paths$key),
+        programs = utils::modifyList(
+          study$raw()$programs %||% list(),
+          stats::setNames(lapply(pattern_keys, function(k) text(paste0("pattern_", k))), pattern_keys)
+        )
+      )
+    })
 
     output$panel <- shiny::renderUI({
+      form$version()
       if (!isTRUE(study$exists())) {
         return(no_study_card())
       }
@@ -47,6 +59,7 @@ mod_files_server <- function(id, study) {
         )
       })
       shiny::tagList(
+        shiny::uiOutput(ns("header")),
         bslib::card(
           bslib::card_header("Where the study's files are"),
           shiny::helpText("Paths are relative to the folder of adrg.yml, or absolute. Leave a path empty while its file is not available: its sections stay as in the blank template."),
@@ -57,9 +70,12 @@ mod_files_server <- function(id, study) {
           shiny::textInput(ns("pattern_datasets"), "Dataset programs (regular expression on the file name)", value = programs$datasets %||% "^ad.*\\.[rR]$"),
           shiny::textInput(ns("pattern_outputs"), "Output programs", value = programs$outputs %||% "^tlf.*\\.[rR]$"),
           shiny::textInput(ns("pattern_helpers"), "Helper programs that the others source (optional)", value = programs$helpers %||% "")
-        ),
-        save_button(ns)
+        )
       )
+    })
+
+    output$header <- shiny::renderUI({
+      form_header(ns, "Study files", "Where the study's files are, and which programs are which.", form$unsaved())
     })
 
     # whether each path, as typed, points to a file
@@ -77,17 +93,14 @@ mod_files_server <- function(id, study) {
     })
 
     shiny::observeEvent(input$save, {
-      values <- stats::setNames(lapply(paths$key, function(k) text(paste0("path_", k))), paths$key)
-      programs <- list(
-        datasets = text("pattern_datasets"), outputs = text("pattern_outputs"), helpers = text("pattern_helpers")
-      )
+      values <- form$values()
       invalid <- function(p) nzchar(p) && inherits(try(suppressWarnings(grepl(p, "")), silent = TRUE), "try-error")
-      bad <- Filter(invalid, programs)
+      bad <- Filter(invalid, values$programs[pattern_keys])
       if (length(bad)) {
         shiny::showNotification(paste("Not a valid regular expression:", bad[[1]]), type = "error")
         return()
       }
-      study$save(list(paths = values, programs = programs), "Paths")
+      study$save(values, "Paths")
     })
   })
 }

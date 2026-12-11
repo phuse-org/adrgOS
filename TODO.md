@@ -26,6 +26,10 @@ Tested on 2026-12-08 by installing from GitHub into a clean library.
       vignettes by default, so the site is where users will read the
       walkthrough.
 
+- [x] **App designed around actions** (agreed mockup:
+      https://claude.ai/artifact/HsU9CfKkMrSvh1jz1nkQmV): action list as home,
+      one-at-a-time confirming, tables, unsaved changes. Look and feel is still
+      the neutral default; a house or PHUSE style can follow.
 - [x] **App for option B.** `adrg_app()`: forms for `adrg.yml`, the status,
       rendering; lookups on ClinicalTrials.gov and CRAN.
 

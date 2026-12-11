@@ -18,7 +18,13 @@ mod_estimands_server <- function(id, study) {
         return(list())
       }
       if (!is.null(names(e))) {
-        e <- Map(function(entry, id) c(list(id = id), entry), e, names(e))
+        e <- Map(function(entry, id) {
+          if (!is.list(entry)) entry <- list()
+          if (!nzchar(trimws(paste(as.character(unlist(entry$id %||% "")), collapse = "")))) {
+            entry$id <- id
+          }
+          entry
+        }, e, names(e))
       }
       unname(e)
     })

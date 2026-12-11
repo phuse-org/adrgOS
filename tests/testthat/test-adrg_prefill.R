@@ -10,6 +10,10 @@ test_that("adrg_prefill checks its arguments before rendering", {
   expect_error(find_quarto(file.path(tempdir(), "no-quarto-here")), NA)
   output <- file.path(withr::local_tempdir(), "adrg.docx")
   expect_error(adrg_prefill(output, define = "no-such-define.xml"), "Not found: no-such-define.xml")
+  expect_error(
+    adrg_prefill(output, settings = list(paths = list(define = "no-such-define.xml"))),
+    "Not found: no-such-define.xml"
+  )
 })
 
 test_that("find_quarto reports when Quarto is missing", {

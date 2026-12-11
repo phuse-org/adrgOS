@@ -176,3 +176,79 @@ test_that("adrg_draft_report prints the status only in draft mode", {
   expect_match(report, "**To do**", fixed = TRUE)
   expect_match(report, "| 2 Two", fixed = TRUE)
 })
+
+test_that("adrg_config expands home-directory paths", {
+  file <- withr::local_tempfile(fileext = ".yml")
+  writeLines(c("paths:", "  define: ~/study/define.xml"), file)
+  expect_equal(adrg_config(file)$paths$define, path.expand("~/study/define.xml"))
+})
+
+test_that("adrg_status accepts environment settings without a lockfile", {
+  qmd <- c(
+    "# Environment", "",
+    "```{r}", "adrgOS::adrg_table(adrgOS::adrg_environment(study$paths$lockfile, study$environment))", "```"
+  )
+  partial <- adrg_status(write_study(qmd, c("environment:", "  os: Linux")))
+  expect_equal(partial$Status, "To do")
+  expect_match(partial$Detail, "2 of 5 rows incomplete", fixed = TRUE)
+
+  complete <- adrg_status(write_study(qmd, c(
+    "environment:", "  os: Linux", "  software: [R 4.4.0, RStudio 2024.04]", "  management_tool: renv 1.0.7"
+  )))
+  expect_equal(complete$Status, "Done")
+})
+
+test_that("adrg_status keeps empty generated sections open when empty_text is a prompt", {
+  progs <- withr::local_tempdir()
+  writeLines('dm <- haven::read_xpt("sdtm/dm.xpt")', file.path(progs, "adsl.R"))
+  yml <- c("paths:", sprintf("  programs: \"%s\"", gsub("\\", "/", progs, fixed = TRUE)))
+
+  prompt_qmd <- write_study(c(
+    "# Data Dependencies", "",
+    "```{r}",
+    "adrgOS::adrg_table(adrgOS::adrg_data_dependencies(study$paths$programs, study$programs$datasets),",
+    "  empty_text = \"(insert your text here or indicate there are no data dependencies)\")",
+    "```"
+  ), yml)
+  expect_equal(adrg_status(prompt_qmd)$Status, "To do")
+  expect_equal(as.character(adrg_actions(prompt_qmd)$kind), "Write")
+
+  done_qmd <- write_study(c(
+    "# Data Dependencies", "",
+    "```{r}",
+    "adrgOS::adrg_table(adrgOS::adrg_data_dependencies(study$paths$programs, study$programs$datasets),",
+    "  empty_text = \"There are no data dependencies between analysis datasets.\")",
+    "```"
+  ), yml)
+  expect_equal(adrg_status(done_qmd)$Status, "Done")
+})
+
+test_that("adrg_status isolates check failures so other status items remain visible", {
+  sdtm <- withr::local_tempdir()
+  saveRDS(data.frame(TSPARMCD = "ONGOSIND", TSVAL = "N"), file.path(sdtm, "ts.rds"))
+  qmd <- write_study(c(
+    "# Windowing", "",
+    "```{r}", "adrgOS::adrg_answer(checks, \"windowing\")", "```", "",
+    "# Ongoing", "",
+    "```{r}", "adrgOS::adrg_answer(checks, \"ongoing_study\")", "```", "",
+    "# Datasets", "",
+    "```{r}", "adrgOS::adrg_dataset_sections(study$paths$define, study$datasets)", "```"
+  ), c(
+    "paths:",
+    "  define: no-such-define.xml",
+    sprintf("  sdtm: \"%s\"", gsub("\\", "/", sdtm, fixed = TRUE))
+  ))
+
+  status <- adrg_status(qmd)
+  expect_equal(nrow(status), 3)
+  expect_equal(status$Status[status$Section == "1 Windowing"], "To do")
+  expect_match(status$Detail[status$Section == "1 Windowing"], "^Could not be checked:")
+  expect_equal(status$Status[status$Section == "2 Ongoing"], "To confirm")
+  expect_match(status$Detail[status$Section == "2 Ongoing"], "The files suggest: No")
+  expect_equal(status$Status[status$Section == "3 Datasets"], "To do")
+  expect_match(status$Detail[status$Section == "3 Datasets"], "^Could not be generated:")
+
+  actions <- adrg_actions(qmd)
+  expect_equal(as.character(actions$kind[actions$question %in% "windowing"]), "Check")
+  expect_equal(as.character(actions$kind[actions$question %in% "ongoing_study"]), "Confirm")
+})

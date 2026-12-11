@@ -30,6 +30,7 @@ mod_questions_server <- function(id, study) {
       stats::setNames(lapply(ids, function(id) as.character(answers[[id]] %||% "")), ids)
     })
     drafts <- shiny::reactiveVal(shiny::isolate(saved()))
+    version <- shiny::reactiveVal(0)
     shiny::observe(drafts(saved()))
     unsaved <- shiny::reactive({
       d <- drafts()
@@ -108,6 +109,7 @@ mod_questions_server <- function(id, study) {
     })
 
     output$question <- shiny::renderUI({
+      version()
       i <- current()
       q <- checks()
       shiny::req(i)
@@ -185,7 +187,15 @@ mod_questions_server <- function(id, study) {
       i <- current()
       current(if (i < length(ids)) i + 1L else 1L)
     })
-    shiny::observeEvent(input$discard, drafts(saved()))
+    shiny::observeEvent(input$discard, {
+      restored <- saved()
+      drafts(restored)
+      version(version() + 1)
+      i <- current()
+      if (!is.null(i) && i >= 1L && i <= length(ids)) {
+        shiny::updateTextAreaInput(session, "answer", value = restored[[ids[i]]])
+      }
+    })
 
     shiny::observeEvent(input$save, {
       answers <- study$raw()$answers %||% list()

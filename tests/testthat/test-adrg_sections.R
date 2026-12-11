@@ -178,7 +178,21 @@ test_that("adrg_status reports the protocol and the dataset sections", {
   status <- adrg_status(qmd)
   status_of_item <- function(name) status$Status[status$Item == name]
   expect_equal(status_of_item("Protocol number, title and versions"), "Done")
-  expect_equal(status_of_item("Sections that describe each dataset"), "Done")
+  # missing date_imputation still renders a template prompt, so sections stay open
+  expect_equal(status_of_item("Sections that describe each dataset"), "To do")
+  expect_match(status$Detail[status$Item == "Sections that describe each dataset"], "date imputation rules")
+  actions <- adrg_actions(qmd)
+  expect_equal(actions$setting[actions$title == "Sections that describe each dataset"], "datasets")
+
+  writeLines(c(
+    yml, "protocol:", "  versions: Version 1.0", "datasets:",
+    "  ADSL:", "    description: Subjects.", "    date_imputation: Not applicable.",
+    "    primary: true", "    efficacy: true", "    safety: true",
+    "  ADAE:", "    description: Events.", "    date_imputation: Partial start dates imputed to day 01.",
+    "    safety: true"
+  ), file.path(study, "adrg.yml"))
+  status <- adrg_status(qmd)
+  expect_equal(status$Status[status$Item == "Sections that describe each dataset"], "Done")
 })
 
 test_that("text in Windows-1252 is read as UTF-8", {

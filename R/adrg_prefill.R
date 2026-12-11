@@ -58,12 +58,14 @@ adrg_prefill <- function(output = "adrg.docx", programs = NULL, lockfile = NULL,
     adam = adam, sdtm = sdtm, issues = issues
   )
   given <- Filter(Negate(is.null), given)
-  missing <- given[!vapply(given, file.exists, logical(1))]
+  paths <- utils::modifyList(as.list(config$paths), given)
+  paths <- Filter(function(p) !is.null(p) && nzchar(p), paths)
+  expanded <- lapply(paths, path.expand)
+  missing <- expanded[!vapply(expanded, file.exists, logical(1))]
   if (length(missing)) {
     stop("Not found: ", paste(unlist(missing), collapse = ", "), call. = FALSE)
   }
-  given <- lapply(given, normalizePath, winslash = "/")
-  config$paths <- utils::modifyList(as.list(config$paths), given)
+  config$paths <- lapply(expanded, normalizePath, winslash = "/")
   config$draft <- isTRUE(draft)
 
   work <- tempfile("adrg-")

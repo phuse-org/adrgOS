@@ -34,10 +34,14 @@ mod_conformance_server <- function(id, study) {
       found <- issues()
       for (i in seq_len(if (is.null(found)) 0 else nrow(found))) {
         rule <- found$`Rule ID`[i]
+        key <- paste(rule, found$Dataset[i], sep = ".")
         value <- text(paste0("issue_", i))
         # an explanation given for the rule as a whole stays there
-        if (identical(value, as.character(explanations[[rule]] %||% ""))) next
-        explanations[[paste(rule, found$Dataset[i], sep = ".")]] <- value
+        if (identical(value, as.character(explanations[[rule]] %||% ""))) {
+          explanations[[key]] <- NULL
+          next
+        }
+        explanations[[key]] <- value
       }
       list(conformance = conformance, issues = explanations)
     })

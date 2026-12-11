@@ -63,9 +63,37 @@ form_header <- function(ns, title, subtitle = NULL, unsaved = 0) {
 # The number of values that differ between two entries of adrg.yml, such as
 # what a form would save and what is saved. Empty values count as absent.
 count_changes <- function(new, old) {
-  flat <- function(x) {
-    x <- unlist(compact(x))
-    if (is.null(x)) character() else stats::setNames(trimws(as.character(x)), names(x))
+  flat <- function(x, prefix = "") {
+    x <- compact(x)
+    if (is.null(x) || !length(x)) {
+      return(character())
+    }
+    if (is.list(x) && is.null(names(x)) &&
+      all(vapply(x, function(e) !is.list(e) && length(e) == 1, logical(1)))) {
+      x <- unlist(x, use.names = FALSE)
+    }
+    if (!is.list(x)) {
+      vals <- trimws(as.character(x))
+      if (length(vals) == 1) {
+        return(stats::setNames(vals, prefix))
+      }
+      nms <- names(x)
+      if (is.null(nms)) nms <- as.character(seq_along(vals))
+      keys <- if (nzchar(prefix)) paste(prefix, nms, sep = ".") else nms
+      return(stats::setNames(vals, keys))
+    }
+    nms <- names(x)
+    if (is.null(nms)) {
+      nms <- as.character(seq_along(x))
+    } else {
+      empty <- !nzchar(nms)
+      nms[empty] <- as.character(which(empty))
+    }
+    parts <- Map(function(val, nm) {
+      key <- if (nzchar(prefix)) paste(prefix, nm, sep = ".") else nm
+      flat(val, key)
+    }, x, nms)
+    unlist(unname(parts), use.names = TRUE) %||% character()
   }
   a <- flat(new)
   b <- flat(old)

@@ -13,24 +13,46 @@
 #' writeLines(c("library(dplyr)", "# library(tidyr)", "haven::read_xpt('adsl.xpt')"), program)
 #' adrg_program_packages(program)
 adrg_program_packages <- function(file) {
-  tokens <- utils::getParseData(parse(file, keep.source = TRUE))
+  parsed <- parse(file, keep.source = TRUE)
+  tokens <- utils::getParseData(parsed)
   tokens <- tokens[tokens$terminal, , drop = FALSE]
-  tokens <- tokens[order(tokens$line1, tokens$col1), , drop = FALSE]
-
   namespaced <- tokens$text[tokens$token == "SYMBOL_PACKAGE"]
 
-  attach_calls <- which(
-    tokens$token == "SYMBOL_FUNCTION_CALL" & tokens$text %in% c("library", "require")
-  )
-  attached <- vapply(attach_calls, function(i) {
-    arg <- tokens[i + 2, , drop = FALSE]
-    if (i + 2 > nrow(tokens) || !arg$token %in% c("SYMBOL", "STR_CONST")) {
-      return(NA_character_)
+  attached <- character()
+  walk <- function(expr) {
+    if (!is.call(expr)) {
+      return()
     }
-    gsub("^[\"']|[\"']$", "", arg$text)
-  }, character(1))
+    fn <- call_name(expr)
+    if (fn %in% c("library", "require")) {
+      pkg <- attached_package(expr, fn)
+      if (!is.na(pkg)) {
+        attached <<- c(attached, pkg)
+      }
+    }
+    for (i in seq_along(expr)) {
+      walk(expr[[i]])
+    }
+  }
+  for (e in as.list(parsed)) walk(e)
 
-  sort_names(unique(c(namespaced, attached[!is.na(attached)])))
+  sort_names(unique(c(namespaced, attached)))
+}
+
+attached_package <- function(call, fn) {
+  def <- if (fn == "library") base::library else base::require
+  matched <- tryCatch(match.call(def, call), error = function(e) NULL)
+  if (is.null(matched) || is.null(matched$package)) {
+    return(NA_character_)
+  }
+  pkg <- matched$package
+  if (is.name(pkg) && !isTRUE(matched$character.only)) {
+    as.character(pkg)
+  } else if (is.character(pkg) && length(pkg) == 1 && nzchar(pkg)) {
+    pkg
+  } else {
+    NA_character_
+  }
 }
 
 #' Analysis dataset programs (ADRG Section 7.1)

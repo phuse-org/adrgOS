@@ -13,6 +13,18 @@ test_that("adrg_program_packages ignores comments and strings", {
   expect_false("notapackage" %in% packages)
 })
 
+test_that("adrg_program_packages extracts named and reordered package arguments", {
+  prog <- withr::local_tempfile(fileext = ".R")
+  writeLines(c(
+    'library(package = "dplyr")',
+    "library(package = tidyr)",
+    'require(quietly = TRUE, package = "haven")',
+    'base::library(warn.conflicts = FALSE, "stringr")',
+    "library(pkg_var, character.only = TRUE)"
+  ), prog)
+  expect_equal(adrg_program_packages(prog), c("base", "dplyr", "haven", "stringr", "tidyr"))
+})
+
 test_that("adrg_dataset_programs lists dataset programs with packages only", {
   result <- adrg_dataset_programs(fixture("programs"))
   expect_named(result, c("Program Name", "Output", "Macro/Packages Used"))

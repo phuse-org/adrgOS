@@ -29,6 +29,7 @@ test_that("Questions goes through the suggestions and saves the drafts", {
     session$setInputs(answer = "changed")
     session$setInputs(discard = 1)
     expect_length(unsaved(), 0)
+    expect_no_match(as.character(output$question$html), "changed", fixed = TRUE)
   })
 })
 

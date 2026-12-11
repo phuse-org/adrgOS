@@ -90,11 +90,16 @@ update_in_place <- function(head, body, value) {
     return(NULL)
   }
 
+  drop <- rep(FALSE, length(body))
   for (i in seq_along(body)) {
     if (!grepl(pattern, body[i])) next
     name <- sub(pattern, "\\2", body[i])
     parts <- split_comment(sub(pattern, "\\3", body[i]))
     if (same_value(parts[["value"]], value[[name]])) next
+    if (is.null(value[[name]]) && !nzchar(parts[["comment"]])) {
+      drop[i] <- TRUE
+      next
+    }
     text <- paste0("  ", name, ":")
     if (!is.null(value[[name]])) {
       text <- paste0(text, " ", yaml_scalar(value[[name]], like = parts[["value"]]))
@@ -106,6 +111,7 @@ update_in_place <- function(head, body, value) {
     }
     body[i] <- text
   }
+  body <- body[!drop]
   added <- setdiff(names(value), names_in_file)
   quoted <- values_in_file[nzchar(values_in_file)][1]
   extra <- vapply(added, function(n) paste0("  ", n, ": ", yaml_scalar(value[[n]], like = quoted)), character(1))

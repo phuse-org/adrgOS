@@ -31,7 +31,11 @@ mod_datasets_server <- function(id, study) {
           on <- isTRUE(input[[paste0(flag, "_", i)]])
           entry[[flag]] <- if (flag == "baseline" && name == "ADSL") {
             # ADSL is marked as baseline unless the file says otherwise
-            if (on) entry$baseline else FALSE
+            if (on) {
+              if (isFALSE(entry$baseline)) TRUE else entry$baseline
+            } else {
+              FALSE
+            }
           } else if (on) {
             TRUE
           }
@@ -105,7 +109,8 @@ mod_datasets_server <- function(id, study) {
           ),
           shiny::textAreaInput(
             ns(paste0("imputation_", i)), "Date imputation, if applicable",
-            e$date_imputation %||% "", width = "100%", rows = 3
+            e$date_imputation %||% "", width = "100%", rows = 3,
+            placeholder = "Describe rules for partial dates, or write 'Not applicable'."
           )
         )
       })
@@ -139,6 +144,10 @@ mod_datasets_server <- function(id, study) {
         if (!is.null(meta)) {
           no_text <- meta$name[!vapply(meta$name, function(n) nzchar(trimws(values[[n]]$description %||% "")), logical(1))]
           if (length(no_text)) paste("the description of", paste(no_text, collapse = ", "))
+        },
+        if (!is.null(meta)) {
+          no_imp <- meta$name[!vapply(meta$name, function(n) nzchar(trimws(values[[n]]$date_imputation %||% "")), logical(1))]
+          if (length(no_imp)) paste("date imputation rules for", paste(no_imp, collapse = ", "))
         },
         if (!is.null(meta)) {
           no_use <- meta$name[!vapply(meta$name, function(n) nzchar(values[[n]]$purpose %||% ""), logical(1))]

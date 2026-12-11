@@ -26,7 +26,13 @@ adrg_config <- function(path = "adrg.yml") {
     if (is.null(p) || !nzchar(p)) {
       return(NULL)
     }
-    if (grepl("^(/|[A-Za-z]:)", p)) p else file.path(root, p)
+    if (grepl("^~", p)) {
+      path.expand(p)
+    } else if (grepl("^(/|[A-Za-z]:)", p)) {
+      p
+    } else {
+      file.path(root, p)
+    }
   })
   config$paths <- Filter(Negate(is.null), config$paths)
 

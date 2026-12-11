@@ -135,7 +135,13 @@ adrg_standards <- function(define = NULL, sdtm_define = NULL, standards = list()
     if (!is.null(meta) && !is.na(meta$standard_name)) {
       return(join_versions(paste(meta$standard_name, meta$standard_version)))
     }
-    s <- listed[listed$type %in% "IG" & listed$publishing_set %in% set, , drop = FALSE]
+    ig <- listed[listed$type %in% "IG", , drop = FALSE]
+    matches <- ifelse(
+      !is.na(ig$publishing_set) & nzchar(ig$publishing_set),
+      ig$publishing_set %in% set,
+      grepl(paste0("^", set, "($|IG\\b|[^A-Za-z])"), ig$name, ignore.case = TRUE)
+    )
+    s <- ig[matches, , drop = FALSE]
     join_versions(paste(s$name, s$version))
   }
   terminology <- function(set) {

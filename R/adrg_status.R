@@ -137,6 +137,7 @@ generators <- function() {
     ),
     adrg_environment = list(
       item = "Software table", paths = "lockfile", settings = "environment",
+      settings_sufficient = TRUE,
       source = "the lockfile", columns = function(data) "Value"
     ),
     adrg_dataset_programs = list(
@@ -238,16 +239,26 @@ qmd_sections <- function(lines) {
 section_calls <- function(code) {
   parsed <- tryCatch(parse(text = code, keep.source = FALSE), error = function(e) expression())
   found <- list()
-  walk <- function(e) {
+  walk <- function(e, empty_text = NULL) {
     if (!is.call(e)) {
       return()
     }
-    if (call_name(e) %in% c(names(generators()), "adrg_answer", "adrg_protocol", "adrg_dataset_sections")) {
+    nm <- call_name(e)
+    if (nm == "adrg_table") {
+      matched <- tryCatch(match.call(adrg_table, e), error = function(err) NULL)
+      if (!is.null(matched$empty_text) && is.character(matched$empty_text) && length(matched$empty_text) == 1) {
+        empty_text <- matched$empty_text
+      }
+    }
+    if (nm %in% c(names(generators()), "adrg_answer", "adrg_protocol", "adrg_dataset_sections")) {
+      if (!is.null(empty_text)) {
+        attr(e, "empty_text") <- empty_text
+      }
       found[[length(found) + 1]] <<- e
       return()
     }
     for (i in seq_along(e)) {
-      if (is.call(e[[i]])) walk(e[[i]])
+      if (is.call(e[[i]])) walk(e[[i]], empty_text)
     }
   }
   for (e in as.list(parsed)) walk(e)
@@ -256,6 +267,14 @@ section_calls <- function(code) {
 
 empty_cells <- function(x) is.na(x) | !nzchar(trimws(as.character(x)))
 
+template_prompt_pattern <- function() {
+  paste0(
+    "\\\\<.*\\\\>|\\((insert|Insert a|Text here|Text and/or table here|Note changes in|See ADRG Completion|",
+    "A new section is required|In general, SAS programs|If yes, describe|if Yes, answer)|",
+    "^Include (the following text|all objectives)"
+  )
+}
+
 generated_status <- function(name, call, env, study) {
   entry <- generators()[[name]]
   row <- function(status, detail) list(Item = entry$item, Type = "Generated", Status = status, Detail = detail)
@@ -263,8 +282,13 @@ generated_status <- function(name, call, env, study) {
 
   missing <- setdiff(entry$paths, names(study$paths))
   unset <- paste0("paths.", missing, collapse = " and ")
-  if (length(entry$paths) && length(missing) == length(entry$paths)) {
+  has_settings <- !is.null(entry$settings) && length(compact(study[[entry$settings]])) > 0
+  if (length(entry$paths) && length(missing) == length(entry$paths) &&
+    !(isTRUE(entry$settings_sufficient) && has_settings)) {
     return(row("To do", sprintf("Set %s in adrg.yml.", unset)))
+  }
+  if (isTRUE(entry$settings_sufficient) && has_settings) {
+    missing <- character()
   }
   missing <- setdiff(missing, entry$optional)
   unset <- paste0("paths.", missing, collapse = " and ")
@@ -275,6 +299,13 @@ generated_status <- function(name, call, env, study) {
 
   if (!is.null(entry$none) && nrow(data) == 0) {
     return(row("To do", entry$none))
+  }
+  empty_text <- attr(call, "empty_text")
+  if (nrow(data) == 0 && !is.null(empty_text) && grepl(template_prompt_pattern(), empty_text)) {
+    return(row(
+      "To do",
+      "No rows found; the template still prints a prompt. Replace the chunk or `empty_text` in adrg.qmd."
+    ))
   }
   incomplete <- if (!is.null(entry$incomplete)) {
     entry$incomplete(data)
@@ -332,6 +363,8 @@ answer_status <- function(call, env) {
     } else {
       row("Done", "Answered in adrg.yml.")
     }
+  } else if (!is.null(check$error) && !is.na(check$error)) {
+    row("To do", paste("Could not be checked:", check$error))
   } else if (!is.na(check$answer)) {
     row("To confirm", sprintf("The files suggest: %s. Confirm under %s in adrg.yml.", check$answer, key))
   } else if (!is.na(check$evidence)) {
@@ -348,11 +381,7 @@ text_status <- function(text) {
   if (!any(text != "```")) {
     return(NULL)
   }
-  prompt <- paste0(
-    "\\\\<.*\\\\>|\\((insert|Insert a|Text here|Text and/or table here|Note changes in|See ADRG Completion|",
-    "A new section is required|In general, SAS programs|If yes, describe|if Yes, answer)|",
-    "^Include (the following text|all objectives)"
-  )
+  prompt <- template_prompt_pattern()
   starts_content <- function(line) grepl("^\\s*([-*+|(`]|[0-9]+\\.)", line)
   # a short label with nothing after it, such as "Protocol Title:"
   label <- grepl(":\\s*$", text) & nchar(text) < 40 & !grepl("^\\s*[|+]", text) &
@@ -375,14 +404,55 @@ text_status <- function(text) {
   )
 }
 
+# Runs adrg_checks() with each input and check isolated so that one unreadable
+# file does not hide the rest of the document's completion status.
+safe_checks <- function(study) {
+  checks <- check_questions()
+  define <- study$paths$define
+  adam <- study$paths$adam
+  sdtm <- study$paths$sdtm
+  programs <- study$paths$programs
+  patterns <- utils::modifyList(
+    list(datasets = "^ad.*\\.[rR]$", outputs = "^tlf.*\\.[rR]$"),
+    as.list(study$programs)
+  )
+  read_safe <- function(expr) tryCatch(expr, error = function(e) e)
+  variables <- if (is.null(define)) NULL else read_safe(analysis_variables(define))
+  adsl <- read_safe(read_dataset(adam, "adsl"))
+  dm <- read_safe(read_dataset(sdtm, "dm"))
+  ts <- read_safe(read_dataset(sdtm, "ts"))
+
+  run_check <- function(expr, inputs = list()) {
+    errs <- Filter(function(x) inherits(x, "error"), inputs)
+    if (length(errs)) {
+      return(list(error = conditionMessage(errs[[1]])))
+    }
+    tryCatch(expr, error = function(e) list(error = conditionMessage(e)))
+  }
+  results <- list(
+    arm_trtp = run_check(check_arm_trtp(adsl), list(adsl)),
+    actarm_trta = run_check(check_actarm_trta(adsl, dm), list(adsl, dm)),
+    planned_actual = run_check(check_planned_actual(programs, patterns$outputs)),
+    treatment_grouping = run_check(check_treatment_grouping(variables), list(variables)),
+    windowing = run_check(check_windowing(variables), list(variables)),
+    unscheduled_visits = run_check(check_unscheduled_visits(adam)),
+    date_imputation = run_check(check_date_imputation(variables), list(variables)),
+    intermediate_datasets = run_check(check_intermediate_datasets(programs, patterns$datasets, define)),
+    screen_failures = run_check(check_screen_failures(adsl, dm), list(adsl, dm)),
+    ongoing_study = run_check(check_ongoing_study(ts), list(ts))
+  )
+  checks$answer <- vapply(checks$id, function(id) results[[id]]$answer %||% NA_character_, character(1))
+  checks$evidence <- vapply(checks$id, function(id) results[[id]]$evidence %||% NA_character_, character(1))
+  checks$error <- vapply(checks$id, function(id) results[[id]]$error %||% NA_character_, character(1))
+  checks$confirmed <- vapply(checks$id, function(id) as.character(study$answers[[id]] %||% NA_character_), character(1))
+  checks
+}
+
 status_of <- function(lines, study) {
   env <- new.env(parent = environment(adrg_status))
   env$study <- study
   env$programs <- paste(c(study$programs$datasets, study$programs$outputs, study$programs$helpers), collapse = "|")
-  env$checks <- adrg_checks(
-    study$paths$define, study$paths$adam, study$paths$sdtm, study$answers,
-    study$paths$programs, study$programs
-  )
+  env$checks <- safe_checks(study)
 
   env$sections <- section_ids(lines)
   env$sections_generated <- sections_generated(lines)
@@ -443,13 +513,34 @@ sections_status <- function(study) {
   if (is.null(study$paths$define)) {
     return(row("To do", "Set paths.define in adrg.yml."))
   }
-  names <- analysis_datasets(read_define(study$paths$define)$datasets)$name
-  described <- vapply(names, function(n) !is.null(study$datasets[[n]]$description), logical(1))
-  if (any(!described)) {
-    return(row("To do", sprintf(
-      "%d of %d datasets have no description (%s); give `description:` for each under `datasets:` in adrg.yml.",
-      sum(!described), length(names), paste(names[!described], collapse = ", ")
-    )))
+  meta <- tryCatch(read_define(study$paths$define), error = function(e) e)
+  if (inherits(meta, "error")) {
+    return(row("To do", paste("Could not be generated:", conditionMessage(meta))))
+  }
+  names <- analysis_datasets(meta$datasets)$name
+  filled <- function(field) {
+    vapply(names, function(n) {
+      nzchar(trimws(paste(as.character(unlist(study$datasets[[n]][[field]] %||% "")), collapse = "")))
+    }, logical(1))
+  }
+  described <- filled("description")
+  imputed <- filled("date_imputation")
+  problems <- c(
+    if (any(!described)) {
+      sprintf(
+        "%d of %d datasets have no description (%s); give `description:` for each under `datasets:` in adrg.yml.",
+        sum(!described), length(names), paste(names[!described], collapse = ", ")
+      )
+    },
+    if (any(!imputed)) {
+      sprintf(
+        "%d of %d datasets have no date imputation rules (%s); give `date_imputation:` (or state not applicable) under `datasets:` in adrg.yml.",
+        sum(!imputed), length(names), paste(names[!imputed], collapse = ", ")
+      )
+    }
+  )
+  if (length(problems)) {
+    return(row("To do", paste(problems, collapse = " ")))
   }
   text <- unlist(lapply(study$datasets[names], function(d) c(d$description, d$date_imputation)))
   if (any(grepl("To confirm", text, fixed = TRUE))) {

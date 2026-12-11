@@ -63,20 +63,31 @@ actions_of <- function(status, lines) {
 action_of <- function(row, lines) {
   detail <- row$Detail
   section <- section_title(row$Section)
-  # an entry of adrg.yml named in the detail, such as `datasets:`
-  setting <- regmatches(detail, regexpr("(?<=`)[a-z_]+(?=:`)", detail, perl = TRUE))
-  setting <- if (length(setting)) setting else item_setting(row$Item)
+  # an entry of adrg.yml for this item, or one named in the detail
+  setting <- item_setting(row$Item)
+  if (is.na(setting)) {
+    found <- regmatches(detail, regexpr("(?<=`)[a-z_]+(?=:`)", detail, perl = TRUE))
+    setting <- if (length(found)) found else NA_character_
+  }
   unset_path <- grepl("Set paths\\.|Set the paths|is not set in adrg.yml", detail)
 
-  if (row$Type == "Hand-written" || grepl("No section describes", detail)) {
+  if (row$Type == "Hand-written" || grepl("No section describes|the template still prints a prompt", detail)) {
     # numbered headings are written without their number; appendices with it
     line <- heading_line(lines, section) %|NA|% heading_line(lines, row$Section)
     return(list(kind = "Write", title = section, line = line))
   }
   if (row$Type == "Suggested answer") {
     question <- check_questions()$id[match(row$Item, check_questions()$question)]
-    kind <- if (row$Status == "To confirm") "Confirm" else if (unset_path) "Connect" else "Fill in"
-    return(list(kind = kind, title = row$Item, setting = "answers", question = question))
+    kind <- if (row$Status == "To confirm") {
+      "Confirm"
+    } else if (grepl("^Could not be checked:", detail)) {
+      "Check"
+    } else if (unset_path) {
+      "Connect"
+    } else {
+      "Fill in"
+    }
+    return(list(kind = kind, title = row$Item, setting = if (kind == "Check") "paths" else "answers", question = question))
   }
   kind <- if (row$Status == "To confirm") {
     "Confirm"

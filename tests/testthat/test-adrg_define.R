@@ -23,6 +23,8 @@ test_that("adrg_standards reads a Define-XML 2.0 file", {
 test_that("adrg_standards reads controlled terminology and dictionaries from Define-XML 2.1", {
   result <- adrg_standards(fixture("define21.xml"), fixture("define21.xml"))
   values <- stats::setNames(result$`Versions Used`, result$`Standard or Dictionary`)
+  expect_equal(values[["ADaM"]], "ADaMIG 1.3")
+  expect_equal(values[["SDTM"]], "")
   expect_equal(values[["ADaM Controlled Terminology"]], "CDISC/NCI 2023-03-31")
   expect_equal(values[["SDTM Controlled Terminology"]], "CDISC/NCI 2023-06-30")
   expect_equal(values[["Data Definitions"]], "Define-XML 2.1.0")

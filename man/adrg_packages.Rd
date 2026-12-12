@@ -36,8 +36,9 @@ whether it is open-source or proprietary.
 The packages are those the programs attach or call (see
 \code{\link[=adrg_program_packages]{adrg_program_packages()}}). Versions and dependencies are read from the renv
 lockfile. A package is classified as Open-Source when the lockfile records it
-as coming from a package repository or Bioconductor, and as Proprietary
-otherwise.
+as coming from CRAN or Bioconductor; packages from other sources (such as
+GitHub, local installs, or custom repositories) are marked \code{"To confirm"} so
+the author can verify them under \code{overrides}.
 
 \code{overrides} supplies what the lockfile cannot: the description of each
 package, and the details of packages that are not in the lockfile. It is a

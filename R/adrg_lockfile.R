@@ -71,6 +71,7 @@ read_uvr_lock <- function(lines) {
       Package = t$values$name,
       Version = t$values$version,
       Source = if (source == "cran") "Repository" else if (source == "bioconductor") "Bioconductor" else source,
+      Repository = if (source == "cran") "CRAN",
       Requirements = as.list(unique(t$values$requires))
     )
   })

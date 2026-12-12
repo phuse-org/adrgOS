@@ -83,3 +83,18 @@ test_that("every screen draws without error", {
     })
   }
 })
+
+test_that("app_study preserves Windows UNC paths and does not leak adrgOS.draft", {
+  skip_if_no_app()
+  withr::local_options(adrgOS.draft = NULL)
+  dir <- local_study()
+  adrg_update_config(list(draft = TRUE), file.path(dir, "adrg.yml"))
+  server <- function(input, output, session) {
+    study <- app_study(dir)
+  }
+  shiny::testServer(server, {
+    expect_equal(study$resolve("\\\\server\\share\\programs"), "\\\\server\\share\\programs")
+    study$files()
+    expect_null(getOption("adrgOS.draft"))
+  })
+})

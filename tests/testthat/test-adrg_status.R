@@ -177,10 +177,16 @@ test_that("adrg_draft_report prints the status only in draft mode", {
   expect_match(report, "| 2 Two", fixed = TRUE)
 })
 
-test_that("adrg_config expands home-directory paths", {
+test_that("adrg_config expands home-directory paths and preserves Windows UNC paths", {
   file <- withr::local_tempfile(fileext = ".yml")
-  writeLines(c("paths:", "  define: ~/study/define.xml"), file)
-  expect_equal(adrg_config(file)$paths$define, path.expand("~/study/define.xml"))
+  writeLines(c(
+    "paths:",
+    "  define: ~/study/define.xml",
+    '  programs: "\\\\\\\\server\\\\share\\\\programs"'
+  ), file)
+  cfg <- adrg_config(file)
+  expect_equal(cfg$paths$define, path.expand("~/study/define.xml"))
+  expect_equal(cfg$paths$programs, "\\\\server\\share\\programs")
 })
 
 test_that("adrg_status accepts environment settings without a lockfile", {

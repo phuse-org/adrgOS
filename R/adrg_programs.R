@@ -78,12 +78,22 @@ attached_package <- function(call, fn) {
 adrg_dataset_programs <- function(programs_dir = NULL, pattern = "^ad.*\\.[rR]$") {
   files <- program_files(programs_dir, pattern)
   packages <- vapply(files, function(f) {
-    paste(adrg_program_packages(f), collapse = ", ")
+    safe_parse_program(
+      f,
+      function(x) paste(adrg_program_packages(x), collapse = ", "),
+      "To confirm (could not parse program)"
+    )
+  }, character(1))
+  outputs <- vapply(files, function(f) {
+    tryCatch(
+      program_output(f),
+      error = function(e) paste0(tolower(tools::file_path_sans_ext(basename(f))), ".xpt")
+    )
   }, character(1))
 
   data.frame(
-    `Program Name` = basename(files),
-    Output = unname(vapply(files, program_output, character(1))),
+    `Program Name` = program_labels(files, programs_dir),
+    Output = unname(outputs),
     `Macro/Packages Used` = unname(packages),
     check.names = FALSE,
     stringsAsFactors = FALSE
@@ -221,9 +231,10 @@ enclosing_calls <- function(tokens, id) {
 adrg_output_programs <- function(programs_dir = NULL, pattern = "^tlf.*\\.[rR]$",
                                  outputs = list()) {
   files <- program_files(programs_dir, pattern)
-  programs <- basename(files)
+  programs <- program_labels(files, programs_dir)
+  lookup <- function(p) outputs[[p]] %||% if (p == basename(p)) NULL else outputs[[basename(p)]]
 
-  missing <- setdiff(programs, names(outputs))
+  missing <- programs[vapply(programs, function(p) is.null(lookup(p)), logical(1))]
   if (length(missing)) {
     warning(
       "No output number and title in `outputs` for: ", paste(missing, collapse = ", "),
@@ -231,10 +242,14 @@ adrg_output_programs <- function(programs_dir = NULL, pattern = "^tlf.*\\.[rR]$"
     )
   }
   field <- function(name) {
-    vapply(programs, function(p) as.character(outputs[[p]][[name]] %||% ""), character(1))
+    vapply(programs, function(p) as.character(lookup(p)[[name]] %||% ""), character(1))
   }
   inputs <- vapply(files, function(f) {
-    paste(adrg_program_inputs(f), collapse = ", ")
+    safe_parse_program(
+      f,
+      function(x) paste(adrg_program_inputs(x), collapse = ", "),
+      "To confirm (could not parse program)"
+    )
   }, character(1))
 
   data.frame(
@@ -270,7 +285,7 @@ adrg_data_dependencies <- function(programs_dir = NULL, pattern = "^ad.*\\.[rR]$
   datasets <- toupper(tools::file_path_sans_ext(basename(files)))
 
   depends <- vapply(seq_along(files), function(i) {
-    inputs <- adrg_program_inputs(files[i])
+    inputs <- safe_parse_program(files[i], adrg_program_inputs, character())
     paste(inputs[inputs %in% setdiff(datasets, datasets[i])], collapse = ", ")
   }, character(1))
 
@@ -283,6 +298,28 @@ adrg_data_dependencies <- function(programs_dir = NULL, pattern = "^ad.*\\.[rR]$
   )
 }
 
+safe_parse_program <- function(file, fn, fallback) {
+  tryCatch(fn(file), error = function(e) {
+    warning("Could not parse ", basename(file), ": ", conditionMessage(e), call. = FALSE)
+    fallback
+  })
+}
+
+# Display names for program files: basenames when unique, or relative paths
+# from `programs_dir` when the same file name appears in more than one folder.
+program_labels <- function(files, programs_dir) {
+  base <- basename(files)
+  if (!length(files) || !anyDuplicated(tolower(base))) {
+    return(base)
+  }
+  root <- sub("/+$", "", normalizePath(programs_dir, winslash = "/", mustWork = FALSE))
+  norm <- normalizePath(files, winslash = "/", mustWork = FALSE)
+  prefix <- paste0(root, "/")
+  rel <- ifelse(startsWith(norm, prefix), substring(norm, nchar(prefix) + 1L), base)
+  dups <- tolower(base) %in% tolower(base[duplicated(tolower(base))])
+  ifelse(dups, rel, base)
+}
+
 program_files <- function(programs_dir, pattern) {
   if (is.null(programs_dir)) {
     return(character())
@@ -291,7 +328,7 @@ program_files <- function(programs_dir, pattern) {
     stop("Programs folder not found: ", programs_dir, call. = FALSE)
   }
   files <- list.files(programs_dir, pattern = pattern, full.names = TRUE, recursive = TRUE)
-  files[order(tolower(basename(files)))]
+  files[order(tolower(basename(files)), tolower(files))]
 }
 
 sort_names <- function(x) {

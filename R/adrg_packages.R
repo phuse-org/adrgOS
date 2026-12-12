@@ -7,8 +7,9 @@
 #' The packages are those the programs attach or call (see
 #' [adrg_program_packages()]). Versions and dependencies are read from the renv
 #' lockfile. A package is classified as Open-Source when the lockfile records it
-#' as coming from a package repository or Bioconductor, and as Proprietary
-#' otherwise.
+#' as coming from CRAN or Bioconductor; packages from other sources (such as
+#' GitHub, local installs, or custom repositories) are marked `"To confirm"` so
+#' the author can verify them under `overrides`.
 #'
 #' `overrides` supplies what the lockfile cannot: the description of each
 #' package, and the details of packages that are not in the lockfile. It is a
@@ -37,7 +38,9 @@
 adrg_packages <- function(programs_dir = NULL, lockfile = NULL,
                           pattern = "\\.[rR]$", overrides = list()) {
   files <- program_files(programs_dir, pattern)
-  packages <- sort_names(unique(unlist(lapply(files, adrg_program_packages))))
+  packages <- sort_names(unique(unlist(lapply(files, function(f) {
+    safe_parse_program(f, adrg_program_packages, character())
+  }))))
   # base packages are part of R, which the software table of Section 7 covers
   packages <- setdiff(packages, base_packages())
   locked <- read_lockfile(lockfile)
@@ -110,9 +113,10 @@ lock_classification <- function(lock) {
   if (is.null(lock)) {
     return("")
   }
-  if (identical(lock$Source, "Repository") || identical(lock$Source, "Bioconductor")) {
+  if (identical(lock$Source, "Bioconductor") ||
+    (identical(lock$Source, "Repository") && identical(lock$Repository, "CRAN"))) {
     "Open-Source"
   } else {
-    "Proprietary"
+    "To confirm"
   }
 }

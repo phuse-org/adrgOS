@@ -203,3 +203,24 @@ test_that("text in Windows-1252 is read as UTF-8", {
   expect_equal(values$title, "Mild to Moderate Alzheimer’s Disease")
   expect_true(validUTF8(values$title))
 })
+
+test_that("read_dataset selects requested columns on xpt and warns on duplicate formats", {
+  adam <- withr::local_tempdir()
+  haven::write_xpt(data.frame(USUBJID = "1", EXTRA = "x"), file.path(adam, "adsl.xpt"))
+  haven::write_xpt(
+    data.frame(USUBJID = c("1", "2"), VISIT = c("WEEK 1", "UNSCHEDULED 1"), EXTRA = c("a", "b")),
+    file.path(adam, "advs.xpt")
+  )
+  saveRDS(data.frame(USUBJID = "1", VISIT = "UNSCHEDULED 1"), file.path(adam, "advs.rds"))
+
+  expect_equal(ncol(read_dataset(adam, "adsl", cols = c("VISIT", "AVISIT"))), 0)
+  expect_warning(
+    advs <- read_dataset(adam, "advs", cols = c("VISIT", "AVISIT")),
+    "Multiple files found for dataset 'advs'"
+  )
+  expect_equal(names(advs), "VISIT")
+
+  expect_warning(check <- check_unscheduled_visits(adam), "Multiple files found for dataset 'advs'")
+  # ADVS is reported once even though both .rds and .xpt exist
+  expect_equal(length(gregexpr("ADVS", check$evidence, fixed = TRUE)[[1]]), 1)
+})

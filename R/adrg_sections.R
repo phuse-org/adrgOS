@@ -63,7 +63,11 @@ adrg_source_data <- function(programs_dir = NULL, pattern = "^ad.*\\.[rR]$") {
   files <- program_files(programs_dir, pattern)
   datasets <- toupper(tools::file_path_sans_ext(basename(files)))
   sources <- vapply(files, function(f) {
-    paste(sort(setdiff(adrg_program_inputs(f), datasets)), collapse = ", ")
+    safe_parse_program(
+      f,
+      function(x) paste(sort(setdiff(adrg_program_inputs(x), datasets)), collapse = ", "),
+      "To confirm (could not parse program)"
+    )
   }, character(1))
   data.frame(
     `Analysis Dataset` = datasets,

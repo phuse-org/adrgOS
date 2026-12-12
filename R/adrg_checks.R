@@ -145,7 +145,7 @@ check_questions <- function() {
   questions
 }
 
-read_dataset <- function(dir, name) {
+read_dataset <- function(dir, name, cols = NULL) {
   if (is.null(dir)) {
     return(NULL)
   }
@@ -155,17 +155,38 @@ read_dataset <- function(dir, name) {
   if (!length(files)) {
     return(NULL)
   }
+  if (length(files) > 1) {
+    warning(
+      "Multiple files found for dataset '", name, "' (", paste(basename(files), collapse = ", "),
+      "); reading ", basename(files[1]), ".",
+      call. = FALSE
+    )
+  }
   file <- files[1]
   type <- tolower(tools::file_ext(file))
   if (type == "parquet" && !requireNamespace("arrow", quietly = TRUE)) {
     warning("Reading ", basename(file), " needs the arrow package; the checks that use it are skipped.", call. = FALSE)
     return(NULL)
   }
+  read_haven <- function(reader) {
+    if (is.null(cols)) {
+      return(reader(file))
+    }
+    keep <- intersect(cols, names(reader(file, n_max = 0)))
+    if (!length(keep)) data.frame() else reader(file, col_select = dplyr::all_of(keep))
+  }
   data <- switch(type,
-    xpt = haven::read_xpt(file),
-    sas7bdat = haven::read_sas(file),
-    rds = readRDS(file),
-    parquet = arrow::read_parquet(file)
+    xpt = read_haven(haven::read_xpt),
+    sas7bdat = read_haven(haven::read_sas),
+    rds = {
+      d <- readRDS(file)
+      if (is.null(cols)) d else d[, intersect(cols, names(d)), drop = FALSE]
+    },
+    parquet = if (is.null(cols)) {
+      arrow::read_parquet(file)
+    } else {
+      arrow::read_parquet(file, col_select = dplyr::any_of(cols))
+    }
   )
   data <- as.data.frame(data)
   data[] <- lapply(data, as_utf8)
@@ -365,10 +386,10 @@ check_unscheduled_visits <- function(adam) {
   if (!length(files)) {
     return(NULL)
   }
+  names <- unique(tolower(tools::file_path_sans_ext(basename(files))))
   found <- character()
-  for (file in files) {
-    name <- tools::file_path_sans_ext(basename(file))
-    data <- read_dataset(adam, name)
+  for (name in names) {
+    data <- read_dataset(adam, name, cols = c("VISIT", "AVISIT"))
     columns <- intersect(c("VISIT", "AVISIT"), names(data))
     records <- Reduce(`|`, lapply(columns, function(v) grepl("unsch", data[[v]], ignore.case = TRUE)), FALSE)
     if (any(records)) {

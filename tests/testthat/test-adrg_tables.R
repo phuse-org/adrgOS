@@ -40,6 +40,44 @@ test_that("adrg_dataset_programs returns an empty table without a folder", {
   expect_error(adrg_dataset_programs(fixture("missing")), "not found")
 })
 
+test_that("an unparseable program warns and is marked To confirm instead of stopping the table", {
+  dir <- withr::local_tempdir()
+  writeLines(c("library(dplyr)", 'haven::write_xpt(adsl, "adsl.xpt")'), file.path(dir, "adsl.R"))
+  writeLines("if (TRUE {", file.path(dir, "adae.R"))
+  writeLines("if (TRUE {", file.path(dir, "tlf-ae.R"))
+
+  expect_warning(progs <- adrg_dataset_programs(dir), "Could not parse adae\\.R")
+  expect_equal(progs$`Program Name`, c("adae.R", "adsl.R"))
+  expect_match(progs$`Macro/Packages Used`[1], "To confirm")
+  expect_equal(progs$`Macro/Packages Used`[2], "dplyr, haven")
+
+  expect_warning(
+    expect_warning(pkgs <- adrg_packages(dir, fixture("renv.lock")), "Could not parse adae\\.R"),
+    "Could not parse tlf-ae\\.R"
+  )
+  expect_equal(pkgs$`Macro/Function/Package Name`, c("dplyr", "haven"))
+
+  expect_warning(
+    outs <- adrg_output_programs(dir, outputs = list(`tlf-ae.R` = list(number = "T1", title = "AE"))),
+    "Could not parse tlf-ae\\.R"
+  )
+  expect_match(outs$`Input Dataset`, "To confirm")
+
+  expect_warning(src <- adrg_source_data(dir), "Could not parse adae\\.R")
+  expect_match(src$`Source Data Used`[src$`Analysis Dataset` == "ADAE"], "To confirm")
+})
+
+test_that("duplicate program names across subfolders show relative paths", {
+  dir <- withr::local_tempdir()
+  dir.create(file.path(dir, "archive"))
+  writeLines("library(dplyr)", file.path(dir, "adsl.R"))
+  writeLines("library(tidyr)", file.path(dir, "archive", "adsl.R"))
+  writeLines("library(haven)", file.path(dir, "adae.R"))
+
+  progs <- adrg_dataset_programs(dir)
+  expect_equal(progs$`Program Name`, c("adae.R", "adsl.R", "archive/adsl.R"))
+})
+
 test_that("adrg_packages reads versions and dependencies from the lockfile", {
   overrides <- list(
     dplyr = list(description = "Data manipulation."),
@@ -65,14 +103,16 @@ test_that("adrg_packages reads versions and dependencies from the lockfile", {
   expect_equal(result["mylocalutils", "Version (if applicable)"], "0.1.0")
 })
 
-test_that("adrg_packages classifies by lockfile source unless overridden", {
+test_that("adrg_packages classifies CRAN/Bioconductor as Open-Source and others as To confirm", {
   overrides <- list(mylocalutils = list(version = "0.1.0", classification = "Proprietary"))
   result <- adrg_packages(fixture("programs"), fixture("renv.lock"), overrides = overrides)
   rownames(result) <- result$`Macro/Function/Package Name`
   expect_equal(result["dplyr", "Proprietary/Open-Source"], "Open-Source")
-  expect_equal(result["tidyr", "Proprietary/Open-Source"], "Open-Source")
-  expect_equal(result["rtables", "Proprietary/Open-Source"], "Proprietary")
+  # non-CRAN repositories (such as RSPM) and GitHub packages wait for confirmation
+  expect_equal(result["tidyr", "Proprietary/Open-Source"], "To confirm")
+  expect_equal(result["rtables", "Proprietary/Open-Source"], "To confirm")
   expect_equal(result["mylocalutils", "Proprietary/Open-Source"], "Proprietary")
+  expect_equal(lock_classification(list(Source = "Bioconductor")), "Open-Source")
 })
 
 test_that("adrg_packages warns about packages it cannot version", {

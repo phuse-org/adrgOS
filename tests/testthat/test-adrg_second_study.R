@@ -45,7 +45,7 @@ test_that("the software and package tables are built from a uvr lockfile", {
   expect_equal(packages[[1]], c("dplyr", "inhouse"))
   expect_equal(packages[[2]], c("1.1.4", "0.1.0"))
   expect_equal(packages$Dependencies, c("rlang", "dplyr"))
-  expect_equal(packages[[5]], c("Open-Source", "Proprietary"))
+  expect_equal(packages[[5]], c("Open-Source", "To confirm"))
 })
 
 test_that("programs are found in subfolders and their written dataset is reported", {

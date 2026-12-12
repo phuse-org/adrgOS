@@ -28,7 +28,7 @@ adrg_config <- function(path = "adrg.yml") {
     }
     if (grepl("^~", p)) {
       path.expand(p)
-    } else if (grepl("^(/|[A-Za-z]:)", p)) {
+    } else if (grepl("^(/|\\\\\\\\|[A-Za-z]:)", p)) {
       p
     } else {
       file.path(root, p)

@@ -136,6 +136,8 @@ app_study <- function(path) {
   # adrg.yml as the template reads it, with paths resolved
   config <- shiny::reactive({
     saved()
+    old <- options(adrgOS.draft = getOption("adrgOS.draft"))
+    on.exit(options(old), add = TRUE)
     safely(adrg_config(yml()), list(paths = list(), programs = list()))
   })
   keys <- c(
@@ -171,7 +173,7 @@ app_study <- function(path) {
       if (is.null(p) || !nzchar(p)) {
         return(NULL)
       }
-      if (grepl("^(/|~|[A-Za-z]:)", p)) path.expand(p) else file.path(dir(), p)
+      if (grepl("^(/|~|\\\\\\\\|[A-Za-z]:)", p)) path.expand(p) else file.path(dir(), p)
     },
     save = function(values, what) {
       adrg_update_config(values, shiny::isolate(yml()))

@@ -1,10 +1,13 @@
 Package: adrgOS
-Title: Utility functions for ADRG
+Title: Tools for Authoring Analysis Data Reviewer's Guides
 Version: 0.0.0.9000
 Authors@R: 
     person("Lovemore", "Gakava", , "lovemore.gakava@gmail.com", role = c("aut", "cre"))
-Description: Provide tools to be able to fill in sections into the ADRG
-    file.
+Description: Helps author an Analysis Data Reviewer's Guide (ADRG) from a
+    Quarto version of the PHUSE ADRG Template v2.0. Generates ADRG tables from
+    study programs, lockfiles, Define-XML files, datasets, and validation
+    reports, suggests answers to template questions, tracks completion status,
+    and provides an interactive Shiny application.
 License: MIT + file LICENSE
 URL: https://phuse-org.github.io/adrgOS/
 Imports: 

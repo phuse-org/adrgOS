@@ -1,0 +1,2 @@
+Rule ID,Diagnostic Message,Severity,Dataset,Count,Issue Rate
+AD1012,Secondary custom variable is present but its primary variable is not present,**To confirm**,ADSL,1,50.00%

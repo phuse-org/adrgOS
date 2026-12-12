@@ -6,3 +6,5 @@ adrgOS*.tar.gz
 adrgOS*.tgz
 /doc/
 /Meta/
+tests/testthat/_problems/
+tests/testthat/testthat-problems.rds

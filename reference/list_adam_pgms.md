@@ -1,10 +1,9 @@
-# List ADaM Programs, Packages, and Functions
+# List ADaM Programs, Packages, and Functions (deprecated)
 
-This function reads R ADaM programs to list all programs used and the
-packages/functions within each. It offers two output formats controlled
-by the `adrg` flag: a nested list (for data access) or a flattened data
-frame (for documentation). It automatically derives the expected ADaM
-dataset name (`.xpt`) from the program file name.
+Deprecated: use
+[`adrg_dataset_programs()`](https://phuse-org.github.io/adrgOS/reference/adrg_dataset_programs.md),
+which builds the table of Section 7.1 of the ADRG template, and
+[`adrg_program_packages()`](https://phuse-org.github.io/adrgOS/reference/adrg_program_packages.md).
 
 ## Usage
 
@@ -61,6 +60,14 @@ The output format depends on the `adrg` flag:    
     `func_names`.        
 
      
+
+## Details
+
+This function reads R ADaM programs to list all programs used and the
+packages/functions within each. It offers two output formats controlled
+by the `adrg` flag: a nested list (for data access) or a flattened data
+frame (for documentation). It automatically derives the expected ADaM
+dataset name (`.xpt`) from the program file name.
 
 ## Examples
 

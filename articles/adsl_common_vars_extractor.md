@@ -15,6 +15,7 @@ consistency across domains.
 You can install **adrgOS** from GitHub:
 
 ``` r
+
 # install.packages("remotes")
 remotes::install_github("phuse-org/adrgOS")
 ```
@@ -30,6 +31,7 @@ can locate it with
 [`system.file()`](https://rdrr.io/r/base/system.file.html).
 
 ``` r
+
 library(adrgOS)
 define_path <- system.file("define.xml", package = "adrgOS")
 if (file.exists(define_path)) {
@@ -46,6 +48,7 @@ Use
 to identify variables present in ADSL and other domains.
 
 ``` r
+
 common_vars <- extract_common_adsl_variables(
   variable_info_df = variable_info,
   adsl_dataset_name = "ADSL",      # Name of the ADSL dataset
@@ -79,6 +82,7 @@ head(common_vars)
 To restrict to variables that appear in at least 3 other domains:
 
 ``` r
+
 high_freq_vars <- extract_common_adsl_variables(
   variable_info_df = variable_info,
   min_domains_count = 3
@@ -106,6 +110,7 @@ If you prefer a simpler output without SAS field names and lengths, set
 `include_sas_info = FALSE`:
 
 ``` r
+
 vars_no_sas <- extract_common_adsl_variables(
   variable_info_df = variable_info,
   include_sas_info = FALSE,
@@ -134,6 +139,7 @@ When testing or demonstrating functionality, you can create a simple
 sample data frame:
 
 ``` r
+
 sample_data <- data.frame(
   Name = c("STUDYID", "USUBJID", "AGE", "SEX", 
            "STUDYID", "USUBJID", "AVAL", 

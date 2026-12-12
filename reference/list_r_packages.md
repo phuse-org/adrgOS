@@ -1,4 +1,8 @@
-# List R Packages
+# List R Packages (deprecated)
+
+Deprecated: use
+[`adrg_packages()`](https://phuse-org.github.io/adrgOS/reference/adrg_packages.md),
+which builds the packages table of Appendix I of the ADRG template.
 
 Lists R packages either from an renv lockfile or from the current
 session. When using renv mode, it reads package information from a

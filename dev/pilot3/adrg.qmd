@@ -335,7 +335,7 @@ The output numbers and titles agree with the Pilot 3 summary report. File names 
 | tlf-demographic.r | Table 14-2.01 (`tlf-demographic-pilot3.out`) | Summary of Demographic and Baseline Characteristics | ADSL |
 | tlf-primary.r | Table 14-3.01 (`tlf-primary-pilot3.rtf`) | Primary Endpoint Analysis: ADAS Cog (11) - Change from Baseline to Week 24 - LOCF | ADSL, ADADAS |
 | tlf-efficacy.r | Table 14-3.02 (`tlf-efficacy-pilot3.rtf`) | Primary Endpoint Analysis: Glucose (mmol/L) - Summary at Week 20 - LOCF: ANCOVA of Change from Baseline at Week 20 | ADSL, ADLBC |
-| tlf-kmplot.r | Figure 14-1 (`tlf-kmplot-pilot3.pdf`) | Time to Dermatologic Event by Treatment Group: KM plot for Time to First Dermatologic Event (Safety population) | ADSL, ADTTE |
+| tlf-kmplot.r | Figure 14-1 (`tlf-kmplot-pilot3.pdf`) | Time to Dermatologic Event by Treatment Group: KM plot for Time to First Dermatologic Event: Safety population | ADSL, ADTTE |
 
 {{< pagebreak >}}
 

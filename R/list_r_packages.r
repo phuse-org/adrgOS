@@ -1,6 +1,9 @@
-#' List R Packages
+#' List R Packages (deprecated)
 #'
 #' @description
+#' Deprecated: use [adrg_packages()], which builds the packages table of
+#' Appendix I of the ADRG template.
+#'
 #' Lists R packages either from an renv lockfile or from the current session.
 #' When using renv mode, it reads package information from a lockfile.
 #' When not using renv, it lists both loaded and base packages from the current session.
@@ -44,8 +47,10 @@
 #' \code{\link[utils]{sessionInfo}}, \code{\link[utils]{packageDescription}},
 #' \code{\link[renv]{lockfile_read}}
 #'
+#' @importFrom utils sessionInfo packageDescription
 #' @export
 list_r_packages <- function(use_renv = FALSE, lockfile_loc = NULL) {
+  .Deprecated("adrg_packages", package = "adrgOS")
 
   if (use_renv == TRUE) {
 

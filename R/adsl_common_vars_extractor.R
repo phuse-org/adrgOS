@@ -377,7 +377,7 @@ print.common_adsl_vars <- function(x, ...) {
     # Print top variables by domain count
     if (nrow(x) > 5) {
       cat("\nTop 5 Most Widely Used Variables:\n")
-      top_vars <- head(
+      top_vars <- utils::head(
         x[
           order(-x$DomainsCount),
           c("Variable", "DomainsCount", "DomainsFound")

@@ -2,7 +2,7 @@
 % Please edit documentation in R/list_r_packages.r
 \name{list_r_packages}
 \alias{list_r_packages}
-\title{List R Packages}
+\title{List R Packages (deprecated)}
 \usage{
 list_r_packages(use_renv = FALSE, lockfile_loc = NULL)
 }
@@ -28,6 +28,9 @@ and Title columns from the lockfile.
 }
 }
 \description{
+Deprecated: use \code{\link[=adrg_packages]{adrg_packages()}}, which builds the packages table of
+Appendix I of the ADRG template.
+
 Lists R packages either from an renv lockfile or from the current session.
 When using renv mode, it reads package information from a lockfile.
 When not using renv, it lists both loaded and base packages from the current session.

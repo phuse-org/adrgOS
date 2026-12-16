@@ -368,9 +368,10 @@ m5/datasets/rconsortiumpilot3/
     renv::activate()
     ```
 
-3.  Restart R in the project directory and restore the package library:
+3.  Restart R in the project directory. Confirm that the first path printed by `.libPaths()` is inside the `renv/library` folder of the project, then restore the package library:
 
     ``` r
+    .libPaths()
     renv::restore(prompt = FALSE)
     ```
 

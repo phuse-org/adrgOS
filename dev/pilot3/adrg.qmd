@@ -309,8 +309,8 @@ All programs for the analysis datasets and analysis outputs are submitted in R. 
 | Field | Analysis Environment |
 |---|---|
 | Language | R |
-| Operating System / Platform | Linux; distribution and architecture were not specified in the historical ADRG or lockfile. |
-| Software | R 4.2.3. The analysis IDE was not recorded; RStudio 2023.03.1+446.pro1 is specified only in the historical Windows reconstruction instructions. |
+| Operating System / Platform | Linux; distribution and architecture were not recorded in the submitted ADRG or lockfile. |
+| Software | R 4.2.3. The analysis IDE was not recorded in the submitted materials. |
 | Initial Date (Time = 0) for Software | 01 January 1970 |
 | Management Tool (if applicable) | renv 0.17.0 with the Posit Package Manager CRAN snapshot dated 2023-03-15; the submitted snapshot is `renv-lock.txt`. |
 
@@ -429,6 +429,8 @@ m5
 
         \|   │   │   ├── adtte.r
 
+        \|   │   │   ├── pilot3utils_0.0.2.zip
+
         \|   │   │   ├── tlf-demographic.r
 
         \|   │   │   ├── tlf-efficacy.r
@@ -492,7 +494,7 @@ The packages below are referenced by the submitted analysis programs. Versions f
 
 : {tbl-colwidths="\[16,9,28,32,15\]"}
 
-The Proprietary/Open-Source column follows the accompanying R completion guideline, which explicitly classifies `pilot3utils` as Proprietary to identify sponsor-developed code requiring additional validation documentation. This is the guideline's review category, not a statement that the source has a proprietary licence: `pilot3utils` 0.0.2 is publicly available under GPL (>= 3). Its source is available in the [official Pilot 3 utilities repository](https://github.com/RConsortium/submissions-pilot3-utilities/tree/v0.0.2). A package-specific qualification or validation report was not identified in the materials reviewed for this example; the working group should confirm the appropriate supporting reference before treating the example as submission-ready.
+The Proprietary/Open-Source column follows the accompanying R completion guideline, which explicitly classifies `pilot3utils` as Proprietary to identify sponsor-developed code requiring additional validation documentation. This is the guideline's review category, not a statement that the source has a proprietary licence: `pilot3utils` 0.0.2 is publicly available under GPL (>= 3). Its source is available in the [official Pilot 3 utilities repository](https://github.com/RConsortium/submissions-pilot3-utilities/tree/v0.0.2). No formal qualification or validation report is available for the package, so the validation evidence to describe is the package's `testthat` test suite (five test files under `tests/testthat`, with stored snapshots) and its GitHub Actions `R CMD check` workflow, both at tag v0.0.2. Two caveats apply: that workflow installs dependencies from the Posit Package Manager CRAN snapshot dated 2022-12-14 rather than the 2023-03-15 snapshot used for the submission, and the outcome of its runs at that tag was not verified when preparing this example.
 
 `diffdf` is not included in this inventory because it occurs only in the historical QC narrative, not in the nine submitted analysis programs. `libraries.r` is an unused aggregate file and is not sourced by those programs. Static extraction covered `library()`, `require()`, and `pkg::fun` calls, followed by manual review; no `source()` calls occur in the submitted programs. Dynamic package loading, if introduced in future versions, would require additional review.
 
@@ -503,21 +505,30 @@ The authoritative package snapshot is available in the [official Pilot 3 submiss
 Restoring packages does not by itself demonstrate analysis reproducibility. Use a new reviewer directory and never overwrite the submitted ADaM datasets or outputs.
 
 1. Install R 4.2.3 from the appropriate [CRAN old-release directory](https://cran.r-project.org/bin/). RStudio is optional and is not required by the command-line procedure. Platform-specific compilation tools may be needed when binaries are unavailable.
-2. Create an empty reviewer project. Copy the submitted `renv-lock.txt` to `renv.lock` in that project root; retain the original file unchanged in the submission layout. From the project root, run:
+2. Create an empty reviewer project. Copy the submitted `renv-lock.txt` to `renv.lock` in that project root; retain the original file unchanged in the submission layout. From the project root, install `renv` from the same snapshot and activate the project, so that packages are restored into a project library rather than the reviewer's default library:
 
    ```r
    install.packages("renv", repos = "https://packagemanager.posit.co/cran/2023-03-15")
    stopifnot(utils::packageVersion("renv") == "0.17.0")
-   renv::restore(lockfile = "renv.lock", prompt = FALSE)
+   renv::activate()
+   ```
+
+   `renv::activate()` creates the project profile (`.Rprofile` and `renv/activate.R`) and leaves the copied `renv.lock` unchanged. Restart R in the project (in RStudio, *Session > Restart R*; otherwise open a new R session from the project root) so that the project profile is loaded. Confirm that the first path printed is inside the reviewer project's `renv/library` folder, then restore:
+
+   ```r
+   .libPaths()
+   renv::restore(prompt = FALSE)
    ```
 
    Use `renv::restore()`, not `renv::init()`, so that the historical lockfile is not replaced by a new snapshot. Investigate installation errors and warnings in the restoration log rather than ignoring them.
 
-3. Install `pilot3utils` 0.0.2. On Windows, use the bundled binary:
+   `renv` itself is the only package installed into the reviewer's default library; the restored packages go to the project library under `renv/library`. The full 122-package restoration was not completed when this example was prepared, because the documentation-build machine runs a newer R on which `Matrix` 1.5-3 from the snapshot does not compile; R 4.2.3 from step 1 is required for the full restoration.
+
+3. Install `pilot3utils` 0.0.2. On Windows, use the bundled binary. Its path is relative to the submission layout, not to the reviewer project, so give the full path to the copy in the submission:
 
    ```r
    install.packages(
-     "m5/datasets/rconsortiumpilot3/analysis/adam/programs/pilot3utils_0.0.2.zip",
+     "/absolute/path/to/m5/datasets/rconsortiumpilot3/analysis/adam/programs/pilot3utils_0.0.2.zip",
      repos = NULL,
      type = "win.binary"
    )

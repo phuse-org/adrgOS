@@ -359,30 +359,53 @@ m5/datasets/rconsortiumpilot3/
 
 **Package environment.** The package versions in the table above are recorded in the renv lockfile `renv-lock.txt`, which lists 122 packages for R 4.2.3 from the Posit Package Manager CRAN snapshot dated 2023-03-15. To restore the environment:
 
-1.  Install R 4.2.3.
-2.  Copy `renv-lock.txt` to `renv.lock` in a new project directory and restore the package library:
+1.  Install R 4.2.3. RStudio is optional.
+2.  Create a new, empty project directory and copy `renv-lock.txt` into it as `renv.lock`, leaving the submitted file unchanged. Start R in that directory, install renv from the snapshot and activate the project so that packages are installed into a project library and not the default R library:
 
     ``` r
     install.packages("renv", repos = "https://packagemanager.posit.co/cran/2023-03-15")
-    renv::restore(lockfile = "renv.lock", prompt = FALSE)
+    stopifnot(utils::packageVersion("renv") == "0.17.0")
+    renv::activate()
     ```
 
-3.  Install `pilot3utils` 0.0.2, which is not part of the lockfile. On Windows, install the submitted binary:
+3.  Restart R in the project directory. Confirm that the first path printed by `.libPaths()` is inside the `renv/library` folder of the project, then restore the package library:
 
     ``` r
-    install.packages("pilot3utils_0.0.2.zip", repos = NULL, type = "win.binary")
+    .libPaths()
+    renv::restore(prompt = FALSE)
     ```
 
-**Program execution.** Each program expects a `path` list that gives the locations of the SDTM datasets, the ADaM datasets and the outputs:
+    Use `renv::restore()` and not `renv::init()`, so that the submitted lockfile is not replaced by a new snapshot.
+
+4.  Install `pilot3utils` 0.0.2, which is not part of the lockfile. On Windows, install the submitted binary, giving the path to the file in the submission package:
+
+    ``` r
+    install.packages(
+      "path/to/analysis/adam/programs/pilot3utils_0.0.2.zip",
+      repos = NULL,
+      type = "win.binary"
+    )
+    ```
+
+    The submitted file is a Windows binary. On other operating systems, install the same version from source:
+
+    ``` r
+    renv::install("RConsortium/submissions-pilot3-utilities@v0.0.2")
+    stopifnot(utils::packageVersion("pilot3utils") == "0.0.2")
+    ```
+
+**Program execution.** Run the programs on a copy so that the submitted datasets and outputs are not overwritten: create `reviewer-run/programs`, `reviewer-run/datasets` and `reviewer-run/output`, then copy the nine programs into `reviewer-run/programs` and `adam-pilot-3.xlsx` into `reviewer-run/datasets`. Each program expects a `path` list that gives the locations of the SDTM datasets, the ADaM datasets and the outputs:
 
 ``` r
 path <- list(
   sdtm   = "path/to/tabulations/sdtm",
-  adam   = "path/to/analysis/adam/datasets",
-  output = "path/to/output"
+  adam   = "path/to/reviewer-run/datasets",
+  output = "path/to/reviewer-run/output"
 )
 ```
 
-Because of the data dependencies described in Section 4.2, run the programs in this order: `adsl.r`, `adae.r`, `adadas.r`, `adlbc.r`, `adtte.r`, followed by the four output programs in any order. Write to a copy of the ADaM dataset directory to avoid overwriting the submitted datasets.
+Because of the data dependencies described in Section 4.2, run the programs in this order: `adsl.r`, `adae.r`, `adadas.r`, `adlbc.r`, `adtte.r`, followed by the four output programs in any order.
+
+Record `sessionInfo()` and compare the regenerated datasets and outputs with the submitted files. Differences in timestamps, file paths or fonts are expected and should be distinguished from differences in analysis values.
 
 {{< include _adrg-v2-qc-appendices.qmd >}}
